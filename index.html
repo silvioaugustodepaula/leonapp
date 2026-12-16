@@ -112,8 +112,23 @@ textarea{min-height:96px;resize:vertical}
 .compra{text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%}
 .row.feito .compra>div{text-decoration:line-through;color:var(--m)}
 .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cal-h{display:flex;align-items:center;gap:8px}
+.cal-h div{flex:1;text-align:center}
+.cal-h b{display:block;font-size:16px}
+.cal-h button{width:44px;height:44px;border:0;border-radius:12px;background:var(--or1);color:var(--ord);font:700 24px "DM Sans",sans-serif;cursor:pointer;flex:none}
+.cal-h button:disabled{opacity:.35;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px;justify-items:center}
+.cal .ds{font-size:12px;font-weight:700;color:var(--m);padding-bottom:4px;text-decoration:none}
+.cal button{width:100%;max-width:44px;aspect-ratio:1;border:0;border-radius:50%;background:none;color:var(--ink);font:700 15px "DM Sans",sans-serif;cursor:pointer;padding:0}
+.cal button.foi{background:var(--or);color:var(--on)}
+.cal button.hj{box-shadow:inset 0 0 0 2px var(--or)}
+.cal button.foi.hj{box-shadow:inset 0 0 0 2px var(--on),0 0 0 2px var(--or)}
+.cal button:disabled{color:var(--t16);cursor:default}
+.campo{display:grid;gap:8px;font-size:13px;font-weight:700;color:var(--m)}
+.campo .seg{margin-top:0}
+.ro{text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--w);color:var(--ink);box-shadow:0 2px 8px rgba(169,83,28,.15)}
-body.out>section,body.out #tabs{display:none!important}
+body.out>section,body.out #barra{display:none!important}
 .lg{display:grid;gap:16px;margin-top:16px}
 #avisos,#instcard{display:grid;gap:12px}
 #instcard{margin-top:16px}
@@ -138,8 +153,15 @@ dialog form{display:grid;gap:16px}
 .chips button{min-height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--or1);color:var(--ord);font:700 13px "DM Sans",sans-serif;cursor:pointer}
 #dv-img{width:100%;max-height:60dvh;object-fit:contain;border-radius:16px;background:var(--bg)}
 #msg{background:var(--or1);color:var(--ord);border-radius:12px;padding:12px 16px;font-weight:700;margin-top:16px}
-#tabs{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--w);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
-#tabs a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;font-size:13px;font-weight:500;color:var(--tab)}
+/* tab bar slides sideways; on a phone the 5th tab is cut and the edge fades, so it reads as "more this way" */
+#barra{position:fixed;inset:auto 0 0 0;z-index:5;background:var(--w);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+#tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+#tabs::-webkit-scrollbar{display:none}
+#tabs a{flex:0 0 80px;scroll-snap-align:start;display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;font-size:13px;font-weight:500;color:var(--tab);white-space:nowrap}
+#tabs a:first-child{margin-left:auto}#tabs a:last-child{margin-right:auto}
+#tabs.dir{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 56px),transparent)}
+#tabs.esq{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 56px),transparent)}
+#tabs.dir.esq{-webkit-mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(to right,transparent,#000 56px,#000 calc(100% - 56px),transparent)}
 #tabs a[aria-current=page]{color:var(--ord);font-weight:700}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--toast);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);width:max-content;animation:pop .25s ease-out}
 #toast .tk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or);flex:none}
@@ -270,6 +292,20 @@ dialog form{display:grid;gap:16px}
   </div>
 </section>
 
+<section id="v-passeios" hidden>
+  <header class="band"><div class="in"><h1>Passeios</h1><div class="m">Cada dia que a Leona passeou</div></div></header>
+  <div class="in">
+    <div class="card p" id="p-aviso" hidden style="margin-top:16px"><b>Ainda no período de vacinas</b><p class="m" style="margin:4px 0 0">Quando o veterinário liberar os passeios, marque aqui cada dia que a Leona sair, com cocô, xixi e o que mais acontecer.</p></div>
+    <button class="btn full" data-act="passeio" id="p-hoje"><span data-ic="paw"></span>Marcar passeio de hoje</button>
+    <div class="card p" style="margin-top:16px">
+      <div class="cal-h"><button type="button" data-act="mes-ant" aria-label="Mês anterior">‹</button><div><b id="p-mes"></b><small class="m" id="p-n"></small></div><button type="button" data-act="mes-prox" id="p-prox" aria-label="Próximo mês">›</button></div>
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="sec"><h2 id="p-lt">Passeios do mês</h2></div>
+    <div class="card" id="p-lista"></div>
+  </div>
+</section>
+
 <section id="v-ficha" hidden>
   <header class="band"><div class="in">
     <h1>Ficha</h1>
@@ -334,9 +370,9 @@ dialog form{display:grid;gap:16px}
 </section>
 <input id="up" type="file" accept="image/*" multiple aria-label="Escolher fotos">
 
-<nav id="tabs" aria-label="Seções">
-  <a href="#hoje"><span data-ic="home"></span>Início</a><a href="#saude"><span data-ic="heart"></span>Saúde</a><a href="#lista"><span data-ic="bag"></span>Compras</a><a href="#fotos"><span data-ic="camera"></span>Fotos</a><a href="#ficha"><span data-ic="card"></span>Ficha</a>
-</nav>
+<div id="barra"><nav id="tabs" aria-label="Seções">
+  <a href="#hoje"><span data-ic="home"></span>Início</a><a href="#saude"><span data-ic="heart"></span>Saúde</a><a href="#lista"><span data-ic="bag"></span>Compras</a><a href="#passeios"><span data-ic="paw"></span>Passeios</a><a href="#fotos"><span data-ic="camera"></span>Fotos</a><a href="#ficha"><span data-ic="card"></span>Ficha</a>
+</nav></div>
 
 <dialog id="dl">
   <form id="fl">
@@ -397,6 +433,18 @@ dialog form{display:grid;gap:16px}
   </form>
 </dialog>
 
+<dialog id="dw">
+  <form id="fw">
+    <h2 id="dw-t">Passeio</h2>
+    <div class="grid2">
+      <div class="campo">Cocô<div class="seg s2" id="w-coco" role="group" aria-label="Cocô"><button type="button" data-v="1">Fez</button><button type="button" data-v="0">Não fez</button></div></div>
+      <div class="campo">Xixi<div class="seg s2" id="w-xixi" role="group" aria-label="Xixi"><button type="button" data-v="1">Fez</button><button type="button" data-v="0">Não fez</button></div></div>
+    </div>
+    <label>Observações (opcional)<textarea id="w-obs" placeholder="ex.: puxou a guia, conheceu outro cachorro"></textarea></label>
+    <div class="acts"><button class="btn" id="w-ok">Salvar</button><button type="button" class="btn g" id="w-cancel">Cancelar</button><button type="button" class="btn r" id="w-del" hidden>Apagar passeio</button></div>
+  </form>
+</dialog>
+
 <dialog id="dp">
   <form id="fpeso">
     <h2>Registrar peso</h2>
@@ -440,7 +488,7 @@ const TIPOS={vacina:'Vacina',vermifugo:'Vermífugo',antipulgas:'Antipulgas',banh
 const TIC={vacina:'syringe',vermifugo:'pill',antipulgas:'shield',banho:'drop',consulta:'steth',remedio:'pill',outro:'bell'};
 const PRE=[['Vacina V10 (reforço)','vacina',1,'y'],['Antirrábica','vacina',1,'y'],['Vermífugo','vermifugo',3,'m'],['Antipulgas','antipulgas',1,'m'],['Banho','banho',1,'m'],['Cortar unhas','banho',3,'w'],['Consulta de rotina','consulta',1,'y']];
 const FF=['nome','raca','sexo','pelagem','canil','nascimento','chegada','microchip','racao','racaoQtd','vet','vetTel','vetZap','vetEnd','emerg','alergias','notas'];
-const S={ficha:{},lem:[],hist:[],ref:[],comeu:{},fotos:[],pesos:[],compras:[]};
+const S={ficha:{},lem:[],hist:[],ref:[],comeu:{},fotos:[],pesos:[],compras:[],passeios:[]};
 let db=null,assets=null,dia=today(),unDia=null,q=Promise.resolve(),tt;
 
 const P={bag:'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
@@ -450,6 +498,7 @@ const P={bag:'M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2',home:'M3 11l9-7 9 7v9a1 1 
   phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',syringe:'M16 3l5 5M18.5 5.5l-10 10-3-3 10-10M8.5 15.5L4 20M11 9l2 2M14 6l2 2',
   pill:'M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7zM8.5 8.5l7 7',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
   chat:'M4 20l1.3-3.9A8 8 0 1 1 8 18.7z',
+  paw:'M12 12c-2.8 0-5.5 3.2-5.5 5.6 0 1.6 1.3 2.4 2.8 2.4 1.1 0 1.8-.6 2.7-.6s1.6.6 2.7.6c1.5 0 2.8-.8 2.8-2.4 0-2.4-2.7-5.6-5.5-5.6zM3.3 10a1.7 2.2 0 1 0 3.4 0 1.7 2.2 0 1 0-3.4 0zM7.3 6a1.7 2.2 0 1 0 3.4 0 1.7 2.2 0 1 0-3.4 0zM13.3 6a1.7 2.2 0 1 0 3.4 0 1.7 2.2 0 1 0-3.4 0zM17.3 10a1.7 2.2 0 1 0 3.4 0 1.7 2.2 0 1 0-3.4 0z',
   steth:'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-3M22 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 $$('[data-ic]').forEach(e=>e.insertAdjacentHTML('beforeend',ic(e.dataset.ic)));
@@ -499,9 +548,14 @@ function toast(t,a,fn){const el=$('#toast');el.textContent='';el.insertAdjacentH
 const w=(f,ok)=>q=q.then(f).then(()=>{if(ok)toast(ok)}).catch(e=>toast('Não consegui salvar: '+(e?.message||e)));
 function armed(b){if(b.dataset.armed)return true;b.dataset.armed=1;const t=b.textContent;b.textContent='Toque de novo para apagar';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000);return false}
 
-const VIEWS=['hoje','saude','fotos','lista','ficha'];
+const VIEWS=['hoje','saude','fotos','lista','passeios','ficha'];
 function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'hoje';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+// fade whichever edge still hides tabs; keep the open tab in view
+const tb=$('#tabs'),bordas=()=>{const x=tb.scrollLeft,m=tb.scrollWidth-tb.clientWidth;tb.classList.toggle('esq',x>4);tb.classList.toggle('dir',x<m-4)};
+tb.addEventListener('scroll',bordas,{passive:true});addEventListener('resize',bordas);
+const mostraAba=()=>{const a=tb.querySelector('[aria-current=page]');if(a&&(a.offsetLeft<tb.scrollLeft||a.offsetLeft+a.offsetWidth>tb.scrollLeft+tb.clientWidth))tb.scrollTo({left:a.offsetLeft-(tb.clientWidth-a.offsetWidth)/2,behavior:'smooth'});bordas()};
+addEventListener('hashchange',mostraAba);mostraAba();
 
 function setPic(el,ft){const key=ft?fotoUrl(ft):'-';if(el.dataset.k===key)return;el.dataset.k=key;el.querySelector('img,svg:not(.i)')?.remove();
   if(ft){const i=new Image();i.src=fotoUrl(ft);i.alt='Foto da Leona';el.prepend(i)}else el.insertAdjacentHTML('afterbegin',CORGI)}
@@ -588,7 +642,38 @@ function ficha(){const R=refs();
   $('#refs').innerHTML=R.length?R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div>${r.qtd?`<small>${esc(r.qtd)}</small>`:''}<div class="meta"><button class="lnk" data-act="edit-ref" data-id="${esc(r.id)}">Editar</button>${r.hora?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${r.nome||'comida'}`,today(),1,'d',r.hora,r.qtd))}">Pôr na agenda</a>`:''}</div></div></div>`).join(''):empty('Nenhum horário ainda.');
   const f=$('#fficha');if(!f.dataset.dirty)FF.forEach(k=>f.elements[k].value=S.ficha[k]??'')}
 
-function all(){hoje();saude();fotos();lista();ficha()}
+// passeios: one doc per walked day (id = YYYY-MM-DD); cocô and xixi are true, false or unset
+let mesP=today().slice(0,7);
+const fez=v=>v===true?'fez':v===false?'não fez':'';
+const resumoP=p=>[p.coco!=null?'Cocô: '+fez(p.coco):'',p.xixi!=null?'Xixi: '+fez(p.xixi):''].filter(Boolean).join(' · ');
+const diaLongo=k=>cap(parse(k).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+function passeios(){const t=today(),M=new Map(S.passeios.map(p=>[p.id,p])),d1=parse(mesP+'-01'),n=new Date(d1.getFullYear(),d1.getMonth()+1,0).getDate(),off=(d1.getDay()+6)%7;
+  const L=S.passeios.filter(p=>p.id.startsWith(mesP)).sort((a,b)=>b.id.localeCompare(a.id)),nome=d1.toLocaleDateString('pt-BR',{month:'long'});
+  $('#p-aviso').hidden=S.passeios.length>0;
+  const b=$('#p-hoje');b.dataset.id=t;b.lastChild.textContent=M.has(t)?'Ver passeio de hoje':'Marcar passeio de hoje';
+  $('#p-mes').textContent=cap(d1.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+  $('#p-n').textContent=L.length?`${L.length} ${L.length==1?'passeio':'passeios'}`:'nenhum passeio';
+  $('#p-prox').disabled=mesP>=t.slice(0,7);
+  let h=['seg','ter','qua','qui','sex','sáb','dom'].map(x=>`<abbr class="ds" title="${x}">${x[0].toUpperCase()}</abbr>`).join('')+'<span></span>'.repeat(off);
+  for(let d=1;d<=n;d++){const k=`${mesP}-${pad(d)}`,p=M.get(k);
+    h+=`<button type="button" data-act="passeio" data-id="${k}" class="${p?'foi':''}${k===t?' hj':''}"${k>t?' disabled':''} aria-label="${d} de ${nome}${p?', passeou':''}">${d}</button>`}
+  $('#cal').innerHTML=h;
+  $('#p-lt').textContent='Passeios de '+nome;
+  $('#p-lista').innerHTML=L.length?L.map(p=>`<div class="row"><span class="ic">${ic('paw')}</span><button class="ro grow" data-act="passeio" data-id="${esc(p.id)}"><div>${esc(diaLongo(p.id))}</div>${resumoP(p)?`<small>${esc(resumoP(p))}</small>`:''}${p.obs?`<small>${esc(p.obs)}</small>`:''}${p.por?`<small class="quem">Marcado por ${esc(p.por)}</small>`:''}</button></div>`).join(''):empty(`Nenhum passeio em ${nome}. Toque num dia do calendário para marcar.`)}
+const wv={coco:null,xixi:null};
+const marcaW=()=>['coco','xixi'].forEach(k=>$$('#w-'+k+' button').forEach(b=>b.setAttribute('aria-pressed',wv[k]!=null&&(b.dataset.v==='1')===wv[k])));
+['coco','xixi'].forEach(k=>$('#w-'+k).onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v==='1';wv[k]=wv[k]===v?null:v;marcaW()});
+function abrirPasseio(k){if(!okDate(k)||k>today())return;const p=S.passeios.find(x=>x.id===k);$('#dw').dataset.id=k;
+  $('#dw-t').textContent=k===today()?'Passeio de hoje':diaLongo(k);wv.coco=p?.coco??null;wv.xixi=p?.xixi??null;marcaW();
+  $('#w-obs').value=p?.obs||'';$('#w-ok').textContent=p?'Salvar':'Marcar passeio';$('#w-del').hidden=!p;$('#dw').showModal()}
+$('#w-cancel').onclick=()=>$('#dw').close();
+$('#fw').onsubmit=e=>{e.preventDefault();const k=$('#dw').dataset.id,p=S.passeios.find(x=>x.id===k);if(!db||!okDate(k))return;
+  const o={coco:wv.coco,xixi:wv.xixi,obs:$('#w-obs').value.trim(),por:p?.por||meuNome,criado:p?.criado||Date.now()};$('#dw').close();
+  w(()=>db.doc('passeios/'+k).set(o),p?'Passeio salvo':null);if(!p)festa('passeio','Bom passeio!',resumoP(o)||(k===today()?'Passeio de hoje marcado':diaLongo(k)))};
+$('#w-del').onclick=e=>{if(!armed(e.target))return;const k=$('#dw').dataset.id,p=S.passeios.find(x=>x.id===k);$('#dw').close();if(!p||!db)return;const prev={...p};delete prev.id;
+  w(()=>db.doc('passeios/'+k).delete());toast('Passeio apagado','Desfazer',()=>w(()=>db.doc('passeios/'+k).set(prev)))};
+
+function all(){hoje();saude();fotos();lista();passeios();ficha()}
 
 // lembrete dialog
 $('#l-tipo').innerHTML=Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
@@ -612,7 +697,9 @@ function feito(id){const l=S.lem.find(x=>x.id===id);if(!l)return;const t=today()
 const GRAOS=['#8a4b22','#a9531c','#6e3a19','#c06a2e','#b86a35'];
 function festa(tipo,titulo,sub){document.querySelector('.festa')?.remove();
   const f=document.createElement('div');f.className='festa';f.setAttribute('role','status');
-  const ilu=tipo==='comida'
+  const ilu=tipo==='passeio'
+    ?`<svg class="ilu" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 56c-14 0-27 16-27 28 0 8 6 12 14 12 5 0 9-3 13-3s8 3 13 3c8 0 14-4 14-12 0-12-13-28-27-28z" fill="var(--or)"/><g class="pilha">${[[24,52],[42,30],[78,30],[96,52]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="10" fill="var(--or)" style="animation-delay:${.1+i*.08}s"/>`).join('')}</g></svg>`
+    :tipo==='comida'
     ?`<svg class="ilu" viewBox="0 0 120 120" aria-hidden="true"><g class="pilha">${[[40,62],[52,58],[64,60],[76,63],[46,52],[58,48],[70,53],[34,66],[86,67],[58,40]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="7" fill="${GRAOS[i%5]}" style="animation-delay:${.15+i*.05}s"/>`).join('')}</g><path d="M16 66h88c0 22-18 36-44 36S16 88 16 66z" fill="var(--or)"/><path d="M16 66h88" stroke="var(--ord)" stroke-width="4" stroke-linecap="round"/></svg>`
     :`<svg class="ilu" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-30 60 60)"><rect class="embolo" x="6" y="57" width="30" height="6" rx="2" fill="var(--m)"/><rect class="embolo" x="2" y="46" width="6" height="28" rx="3" fill="var(--m)"/><rect x="34" y="46" width="56" height="28" rx="6" fill="var(--w)" stroke="var(--ink)" stroke-width="4"/><rect class="embolo" x="36" y="49" width="5" height="22" rx="1.5" fill="var(--ink)"/><rect class="liq" x="41" y="51" width="45" height="18" rx="3" fill="var(--or)"/><rect x="30" y="42" width="6" height="36" rx="3" fill="var(--ink)"/><rect x="90" y="56" width="8" height="8" fill="var(--ink)"/><path d="M98 59.5h20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle class="gota" cx="118" cy="62" r="3" fill="var(--or)" style="animation-delay:.7s"/><circle class="gota" cx="118" cy="62" r="2.5" fill="var(--or)" style="animation-delay:1s"/></g></svg>`;
   f.innerHTML=`<div class="ct">${ilu}<h2></h2><p class="m"></p></div>`;f.querySelector('h2').textContent=titulo;f.querySelector('p').textContent=sub||'';
@@ -704,6 +791,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='comprado')comprado(id);
   else if(a==='preset-ref')w(async()=>{for(const r of[['07:00','Café da manhã'],['12:00','Almoço'],['18:00','Jantar']])await db.collection('refeicoes').add({hora:r[0],nome:r[1],qtd:''})},'Horários criados. Ajuste em Ficha.');
   else if(a==='foto')verFoto(id);
+  else if(a==='passeio')abrirPasseio(id);
+  else if(a==='mes-ant'||a==='mes-prox'){mesP=addI(mesP+'-01',a==='mes-ant'?-1:1,'m').slice(0,7);passeios()}
   else if(a==='del-hist'||a==='del-peso'){const c=a==='del-hist'?'historico':'pesos',L=a==='del-hist'?S.hist:S.pesos,x=L.find(y=>y.id===id);if(!x)return;const prev={...x};delete prev.id;w(()=>db.doc(c+'/'+id).delete());toast('Apagado','Desfazer',()=>w(()=>db.doc(c+'/'+id).set(prev)))}});
 
 // data: one Supabase table "docs" (col, id, data) behind the same doc/collection calls the page already uses
@@ -748,7 +837,7 @@ async function boot(){
   db=mkDb();assets=mkAssets();
   db.doc('ficha/leona').onSnapshot(s=>{S.ficha=s.exists?{...s.data()}:{};all()});
   const col=(name,key)=>db.collection(name).onSnapshot(qs=>{S[key]=qs.docs.map(d=>({...d.data(),id:d.id}));if(key==='fotos')assinar();all()});
-  col('lembretes','lem');col('historico','hist');col('refeicoes','ref');col('fotos','fotos');col('pesos','pesos');col('compras','compras');
+  col('lembretes','lem');col('historico','hist');col('refeicoes','ref');col('fotos','fotos');col('pesos','pesos');col('compras','compras');col('passeios','passeios');
   subDia();
   try{await db.carregar();msg('')}catch(e){msg('Não consegui buscar os dados ('+(e?.message||'erro')+'). Confira a internet e abra de novo.')}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==dia){subDia();all()}db.carregar().catch(()=>{})});
