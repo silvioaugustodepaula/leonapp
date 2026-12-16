@@ -10,11 +10,13 @@ export function devidos(docs, dia, min) {
   for (const d of docs) {
     const x = d.data || {};
     // a meal: from its time until 30 min later (the job runs every 5 min), unless already ticked as given
-    if (d.col === 'refeicoes' && /^\d\d:\d\d$/.test(x.hora || '')) {
-      const m = minDe(x.hora);
+    // a "só hoje" time set in the app wins over the usual one, for today only
+    const hora = d.col === 'refeicoes' ? (comeu._horas?.[d.id] || x.hora || '') : '';
+    if (d.col === 'refeicoes' && /^\d\d:\d\d$/.test(hora)) {
+      const m = minDe(hora);
       if (min >= m && min < m + 30 && !comeu[d.id]) out.push({
-        k: `ref:${d.id}:${dia}`, tipo: 'refeicoes', title: 'Hora da comida da Leona',
-        body: `${x.nome || 'Refeição'}${x.qtd ? ' · ' + x.qtd : ''}. Toque para marcar como dada.`, tag: `ref-${d.id}`, url: './#hoje',
+        k: `ref:${d.id}:${dia}:${hora}`, tipo: 'refeicoes', title: 'Hora da comida da Leona',
+        body: `${x.nome || 'Refeição'}${x.qtd ? ' · ' + x.qtd : ''}. Toque para marcar como dada.`, tag: `ref-${d.id}`, url: `./?ref=${encodeURIComponent(d.id)}#hoje`,
       });
     }
     // a care reminder: the evening before (19h), on the day (9h), and every morning while overdue

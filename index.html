@@ -102,6 +102,13 @@ textarea{min-height:96px;resize:vertical}
 .lnk.mini{font-size:12px;font-weight:700;min-height:24px;padding:0 4px;vertical-align:baseline}
 .seg.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lnk.loja{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+.hora.mudar{background:none;border:0;padding:0;font:700 16px "DM Sans",sans-serif;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline dotted var(--t16);text-underline-offset:4px;min-height:44px}
+.hora.mudar small{display:block;font-size:11px;color:var(--ord);text-decoration:none}
+.quem{color:var(--grn)!important;font-weight:700}
+.row.destaque{background:var(--or1);border-radius:12px;margin:0 -8px;padding-left:8px;padding-right:8px;transition:background .6s}
+.graf{width:100%;height:auto;display:block;overflow:visible;touch-action:pan-y}
+.graf .ax{font-size:11px;fill:var(--m)}
+.graf .vl{font-size:12px;font-weight:700;fill:var(--ink)}
 .compra{text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%}
 .row.feito .compra>div{text-decoration:line-through;color:var(--m)}
 .seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -234,7 +241,8 @@ dialog form{display:grid;gap:16px}
     <div class="card" id="lems"></div>
     <button class="btn full" data-act="nova-lem"><span data-ic="plus"></span>Novo lembrete</button>
     <div class="sec"><h2>Peso</h2><button class="lnk" data-act="pesar">Registrar</button></div>
-    <div class="card" id="pesos"></div>
+    <div class="card p" id="curva"></div>
+    <div class="card" id="pesos" style="margin-top:12px"></div>
     <div class="sec"><h2>Histórico</h2></div>
     <div class="card" id="hist"></div>
   </div>
@@ -375,6 +383,17 @@ dialog form{display:grid;gap:16px}
   </form>
 </dialog>
 
+<dialog id="dh">
+  <form id="fh" method="dialog">
+    <h2 id="dh-t">Mudar horário</h2>
+    <input type="hidden" id="h-id">
+    <label>Novo horário<input id="h-hora" type="time" required></label>
+    <p class="m" style="margin:0">Só hoje vale até meia-noite. Todos os dias muda o horário fixo e os avisos.</p>
+    <div class="acts"><button class="btn" id="h-hoje" type="button">Só hoje</button><button class="btn l" id="h-sempre" type="button">Todos os dias</button><button type="button" class="btn g" id="h-cancel">Cancelar</button></div>
+    <button type="button" class="lnk" id="h-volta" hidden></button>
+  </form>
+</dialog>
+
 <dialog id="dp">
   <form id="fpeso">
     <h2>Registrar peso</h2>
@@ -446,6 +465,7 @@ const URLS={},VAZIO='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const fotoUrl=f=>URLS[f.assetId]||VAZIO;
 const byDate=(a,b)=>(b.data||'').localeCompare(a.data||'')||(b.criado||0)-(a.criado||0);
 const refs=()=>[...S.ref].sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const horaHoje=r=>S.comeu._horas?.[r.id]||r.hora||'';
 const lemSort=()=>[...S.lem].sort((a,b)=>(okDate(a.proxima)?a.proxima:'9')<(okDate(b.proxima)?b.proxima:'9')?-1:1);
 const kg=v=>String(v).replace('.',',')+' kg';
 // Leona's age on a given day, from the ficha's birth date
@@ -503,10 +523,14 @@ function sum(){const R=refs(),G=R.filter(r=>S.comeu[r.id]).length,t=today(),sem=
   const T=[[R.length?`${G}/${R.length}`:'–','refeições hoje'],[String(sem),sem==1?'cuidado na semana':'cuidados na semana'],[P1?kg(P1.kg):'–',P1?`peso, ${desde(days(P1.data,t))}`:'peso']];
   $('#sum').innerHTML=T.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}
 
-function comida(){const R=refs(),el=$('#comida');
+let doAviso=new URLSearchParams(location.search).get('ref'),destaque=null,destaqueAte=0;
+function comida(){const R=refs().sort((a,b)=>horaHoje(a).localeCompare(horaHoje(b))),el=$('#comida');
   if(!R.length){$('#comida-n').textContent='';el.innerHTML=empty('Cadastre os horários de comida para marcar cada refeição do dia.','<div class="acts"><button class="btn" data-act="preset-ref">Usar 3 refeições</button><button class="btn l" data-act="nova-ref">Outro horário</button></div>');return}
   $('#comida-n').textContent=`${R.filter(r=>S.comeu[r.id]).length} de ${R.length}`;
-  el.innerHTML=R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div><small>${esc(r.qtd||'Sem quantidade')} <button class="lnk mini" data-act="edit-qtd" data-id="${esc(r.id)}" aria-label="Editar quantidade de ${esc(r.nome||'Refeição')}">editar</button></small></div><button class="chk" data-act="comeu" data-id="${esc(r.id)}" aria-pressed="${!!S.comeu[r.id]}" aria-label="${esc(r.nome||'Refeição')} dada">${ic('check')}</button></div>`).join('')}
+  el.innerHTML=R.map(r=>`<div class="row${r.id===destaque&&Date.now()<destaqueAte?' destaque':''}"><button class="hora mudar" data-act="hora" data-id="${esc(r.id)}" aria-label="Mudar horário de ${esc(r.nome||'Refeição')}">${esc(horaHoje(r))}${S.comeu._horas?.[r.id]?'<small>só hoje</small>':''}</button><div class="grow"><div>${esc(r.nome||'Refeição')}</div><small>${esc(r.qtd||'Sem quantidade')} <button class="lnk mini" data-act="edit-qtd" data-id="${esc(r.id)}" aria-label="Editar quantidade de ${esc(r.nome||'Refeição')}">editar</button></small>${S.comeu[r.id]?.por?`<small class="quem">Dada por ${esc(S.comeu[r.id].por)} às ${esc(S.comeu[r.id].em)}</small>`:''}</div><button class="chk" data-act="comeu" data-id="${esc(r.id)}" aria-pressed="${!!S.comeu[r.id]}" aria-label="${esc(r.nome||'Refeição')} dada">${ic('check')}</button></div>`).join('');
+  const alvo=doAviso&&el.querySelector(`[data-act=comeu][data-id="${CSS.escape(doAviso)}"]`)?.closest('.row');
+  if(alvo){const id=doAviso;doAviso=null;history.replaceState(null,'',location.pathname+'#hoje');
+    setTimeout(()=>{destaque=id;destaqueAte=Date.now()+5000;comida();el.querySelector('.destaque')?.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(comida,5100)},document.getElementById('intro')?1900:300)}}
 
 function lemRows(L,full){return L.map(l=>{const[k,txt]=okDate(l.proxima)?quando(l.proxima):['','sem data'];
   return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>${okDate(l.proxima)?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${l.titulo}`,l.proxima,l.n,l.un))}">Pôr na agenda</a>`:''}`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
@@ -519,7 +543,28 @@ function hoje(){topo();sum();comida();const L=lemSort();
   const F=[...S.fotos].sort(byDate).slice(0,4);$('#ultbox').hidden=F.length<2;
   $('#ult').innerHTML=F.map(x=>`<button data-act="foto" data-id="${esc(x.id)}"><img src="${esc(fotoUrl(x))}" alt="${esc(x.legenda||'Foto da Leona')}" loading="lazy"></button>`).join('')}
 
-function saude(){const L=lemSort();
+// growth chart: weight over Leona's age, one series, list below is its table view
+function curva(){const P=[...S.pesos].filter(p=>okDate(p.data)&&p.kg>0).sort((a,b)=>a.data.localeCompare(b.data)),el=$('#curva'),n=S.ficha.nascimento;
+  if(P.length<2){el.innerHTML='<p class="m" style="margin:0">Registre o peso toda semana para ver a curva de crescimento da Leona.</p>';return}
+  const W=320,H=168,l=36,r=56,t=12,b=28,x0=okDate(n)?n:P[0].data,ax=P.map(p=>days(x0,p.data)),mn=ax[0],mx=Math.max(ax.at(-1),mn+1);
+  const top=Math.ceil(Math.max(...P.map(p=>p.kg))*1.15*2)/2,X=v=>l+(v-mn)/(mx-mn)*(W-l-r),Y=v=>t+(1-v/top)*(H-t-b);
+  const lbl=d=>okDate(n)?(d<14?d+' dias':Math.round(d/7)+' sem'):br(P[ax.indexOf(d)]?.data||'');
+  const grid=[0,top/2,top].map(v=>`<line x1="${l}" x2="${W-r+8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${String(v).replace('.',',')}</text>`).join('');
+  const pts=P.map((p,i)=>[X(ax[i]),Y(p.kg)]),last=pts.at(-1);
+  el.innerHTML=`<div class="sec" style="margin:0 0 8px"><h3 style="margin:0;font-size:16px">Crescimento</h3><small class="m">kg por idade</small></div>
+  <svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="Peso da Leona de ${kg(P[0].kg)} a ${kg(P.at(-1).kg)}">${grid}
+  <text x="${X(mn)}" y="${H-8}" class="ax">${lbl(mn)}</text><text x="${X(ax.at(-1))}" y="${H-8}" text-anchor="end" class="ax">${lbl(ax.at(-1))}</text>
+  <polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--or)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  ${pts.map(([a,c])=>`<circle cx="${a}" cy="${c}" r="4" fill="var(--or)" stroke="var(--w)" stroke-width="2"/>`).join('')}
+  <text x="${last[0]+8}" y="${last[1]+4}" class="vl">${kg(P.at(-1).kg)}</text>
+  <g class="dica" hidden><line y1="${t}" y2="${H-b}" stroke="var(--m)" stroke-dasharray="3 3"/><text class="vl" y="${t+10}"></text></g>
+  <rect x="${l}" y="0" width="${W-l-r}" height="${H}" fill="transparent"/></svg>`;
+  const sv=el.querySelector('svg'),g=sv.querySelector('.dica');
+  const mostra=e=>{const k=sv.getBoundingClientRect(),px=(e.clientX-k.left)/k.width*W;let i=0;pts.forEach((p,j)=>{if(Math.abs(p[0]-px)<Math.abs(pts[i][0]-px))i=j});
+    g.removeAttribute('hidden');g.querySelector('line').setAttribute('x1',pts[i][0]);g.querySelector('line').setAttribute('x2',pts[i][0]);const tx=g.querySelector('text');
+    tx.textContent=`${kg(P[i].kg)} · ${lbl(ax[i])}`;tx.setAttribute('x',Math.min(pts[i][0],W-r-4));tx.setAttribute('text-anchor',pts[i][0]>W/2?'end':'start')};
+  sv.addEventListener('pointermove',mostra);sv.addEventListener('pointerdown',mostra);sv.addEventListener('pointerleave',()=>g.setAttribute('hidden',''))}
+function saude(){const L=lemSort();curva();
   $('#lems').innerHTML=L.length?lemRows(L,true):empty('Nenhum lembrete ainda. Os atalhos de vacina, vermífugo e banho preenchem quase tudo para você.');
   const H=[...S.hist].sort(byDate).slice(0,60);
   $('#hist').innerHTML=H.length?H.map(h=>`<div class="row"><span class="ic">${ic(TIC[h.tipo]||'bell')}</span><div class="grow"><div>${esc(h.titulo)}</div><small>${esc(br(h.data))}</small></div><span class="pill ok">feito</span><button class="lnk" data-act="del-hist" data-id="${esc(h.id)}">Apagar</button></div>`).join(''):empty('Quando marcar um cuidado como feito, ele fica guardado aqui.');
@@ -572,7 +617,7 @@ function festa(tipo,titulo,sub){document.querySelector('.festa')?.remove();
     g.style.cssText=`left:${Math.random()*100}%;width:${t}px;height:${t*.85}px;background:${GRAOS[i%5]};--d:${1+Math.random()*.7}s;--a:${Math.random()*.45}s;--x:${(Math.random()-.5)*60}px;--r:${(Math.random()-.5)*720}deg`;f.append(g)}
   const fecha=()=>{if(f.classList.contains('sai'))return;f.classList.add('sai');setTimeout(()=>f.remove(),300)};
   f.onclick=fecha;setTimeout(fecha,1800);document.body.append(f)}
-function comeu(id){const v={...S.comeu};if(v[id])delete v[id];else v[id]=true;S.comeu=v;comida();sum();w(()=>db.doc('comeu/'+dia).set(v));
+function comeu(id){const v={...S.comeu};if(v[id])delete v[id];else v[id]={por:meuNome,em:new Date().toTimeString().slice(0,5)};S.comeu=v;comida();sum();w(()=>db.doc('comeu/'+dia).set(v));
   if(v[id]){const r=refs().find(x=>x.id===id);festa('comida','Que delícia!',[r?.nome,r?.qtd].filter(Boolean).join(' · '))}
   const R=refs();if(v[id]&&R.length&&R.every(r=>v[r.id]))toast('Todas as refeições de hoje foram dadas. Boa!')}
 
@@ -599,6 +644,16 @@ $('#fc').onsubmit=e=>{e.preventDefault();const id=$('#c-id').value,c=S.compras.f
 $('#c-del').onclick=e=>{if(!armed(e.target))return;const id=$('#c-id').value,c=S.compras.find(x=>x.id===id);$('#dc').close();if(!c||!db)return;const prev={...c};delete prev.id;
   w(()=>db.doc('compras/'+id).delete());toast('Item apagado','Desfazer',()=>w(()=>db.doc('compras/'+id).set(prev)))};
 function comprado(id){const c=S.compras.find(x=>x.id===id);if(!c)return;const v=!c.comprado;w(()=>db.doc('compras/'+id).update({comprado:v}));toast(v?'Comprado! Foi para a aba Comprados':'De volta à lista','Desfazer',()=>w(()=>db.doc('compras/'+id).update({comprado:!v})))}
+function abrirHora(id){const r=S.ref.find(x=>x.id===id);if(!r)return;const o=S.comeu._horas?.[id];
+  $('#dh-t').textContent='Horário do '+(r.nome||'refeição').replace(/^./,c=>c.toLowerCase());$('#h-id').value=id;$('#h-hora').value=horaHoje(r);
+  $('#h-volta').hidden=!o;$('#h-volta').textContent=`Voltar ao horário de sempre (${r.hora})`;$('#dh').showModal()}
+const horasHoje=f=>{const v={...S.comeu},h={...(v._horas||{})};f(h);if(Object.keys(h).length)v._horas=h;else delete v._horas;S.comeu=v;comida();sum();return w(()=>db.doc('comeu/'+dia).set(v))};
+$('#h-cancel').onclick=()=>$('#dh').close();
+$('#h-hoje').onclick=()=>{const id=$('#h-id').value,h=$('#h-hora').value,r=S.ref.find(x=>x.id===id);if(!h||!r||!db)return;$('#dh').close();
+  horasHoje(x=>{if(h===r.hora)delete x[id];else x[id]=h});toast(`Hoje ${r.nome||'a refeição'} fica às ${h}`)};
+$('#h-sempre').onclick=()=>{const id=$('#h-id').value,h=$('#h-hora').value,r=S.ref.find(x=>x.id===id);if(!h||!r||!db)return;$('#dh').close();
+  if(S.comeu._horas?.[id])horasHoje(x=>delete x[id]);w(()=>db.doc('refeicoes/'+id).update({hora:h}),`${r.nome||'Refeição'} agora é todo dia às ${h}`)};
+$('#h-volta').onclick=()=>{const id=$('#h-id').value;$('#dh').close();if(db)horasHoje(x=>delete x[id])};
 function abrirRef(id){const r=S.ref.find(x=>x.id===id)||{};$('#r-id').value=id||'';$('#r-hora').value=r.hora||'';$('#r-nome').value=r.nome||'';$('#r-qtd').value=r.qtd||'';$('#r-todas').checked=false;$('#r-todas-l').hidden=!S.ref.some(x=>x.id!==id);$('#r-del').hidden=!id;$('#dr').showModal()}
 $('#r-cancel').onclick=()=>$('#dr').close();
 $('#fr').onsubmit=e=>{e.preventDefault();const id=$('#r-id').value,o={hora:$('#r-hora').value,nome:$('#r-nome').value.trim(),qtd:$('#r-qtd').value.trim()},outras=$('#r-todas').checked?S.ref.filter(x=>x.id!==id):[];if(!o.hora||!db)return;$('#dr').close();
@@ -638,6 +693,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='edit-lem')abrirLem(id);
   else if(a==='nova-ref')abrirRef();
   else if(a==='edit-ref')abrirRef(id);
+  else if(a==='hora')abrirHora(id);
   else if(a==='edit-qtd'){abrirRef(id);$('#r-qtd').focus();$('#r-qtd').select()}
   else if(a==='nova-compra')abrirCompra();
   else if(a==='edit-compra')abrirCompra(id);
@@ -648,7 +704,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 
 // data: one Supabase table "docs" (col, id, data) behind the same doc/collection calls the page already uses
 const SB_URL='https://psuaodzauwqrxxkmqvli.supabase.co',SB_KEY='sb_publishable_R0adgYWh6SyciO9QKrSoRA_RANRDA2R',VAPID='BPCqD9iJVJ7U6y2K-FFN1xpc2n5xPxMi18rwuUGyErbZlyhntjkw9mjxGYPoT1BEYmfzcrpC5uyZ98Tgqapb5u8';
-let sb=null,eu=null,instalar=null;
+let sb=null,eu=null,instalar=null,meuNome='';
 function mkDb(){const M=new Map(),L=new Set();let pronto=false;
   const fire=()=>{if(pronto)L.forEach(f=>f())};
   const snap=p=>({id:p.slice(p.indexOf('/')+1),exists:M.has(p),data:()=>M.get(p),metadata:{fromCache:false}});
@@ -681,9 +737,10 @@ async function boot(){
   eu=session.user;sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
   $('#conta').textContent=`Conectado como ${eu.email}`;
   msg('Carregando os dados da Leona…');
-  const{data:m,error:me}=await sb.from('membros').select('email');
+  const{data:m,error:me}=await sb.from('membros').select('email,nome');
   if(me){msg('Não consegui buscar os dados. Confira a internet e abra de novo.');return}
   if(!m.length){msg(`O e-mail ${eu.email} não tem acesso à Leona. Toque em Ficha → Sair e entre com o e-mail cadastrado.`);return}
+  meuNome=m[0].nome||eu.email.split('@')[0].replace(/^./,c=>c.toUpperCase());
   db=mkDb();assets=mkAssets();
   db.doc('ficha/leona').onSnapshot(s=>{S.ficha=s.exists?{...s.data()}:{};all()});
   const col=(name,key)=>db.collection(name).onSnapshot(qs=>{S[key]=qs.docs.map(d=>({...d.data(),id:d.id}));if(key==='fotos')assinar();all()});
