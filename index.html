@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Leonapp</title>
+<meta name="theme-color" content="#dc7432">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--or:#dc7432;--ord:#a9531c;--or1:rgba(220,116,50,.11);--bg:#faf7f4;--ink:#1f1a17;--m:rgba(31,26,23,.64);--line:rgba(31,26,23,.08);--w:#fff;--red:#b9402b;--grn:#2f7d4a;--sh:0 8px 24px rgba(169,83,28,.10)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
+h1,h2,b,strong{font-weight:700}
+h1{font-size:28px;line-height:1.15;margin:0}
+h2{font-size:20px;line-height:1.2;margin:0}
+small,.m{font-size:13px;color:var(--m)}
+img{max-width:100%;display:block}
+a{color:var(--ord);font-weight:700;text-decoration:none}
+svg.i{width:24px;height:24px;flex:none}
+.in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.band{background:var(--or);color:#fff;padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:24px;border-radius:0 0 24px 24px}
+.band .m,.band small{color:var(--ink)}
+.band.hero{padding-bottom:64px}
+.greet{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.greet h2{font-size:20px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo .ico{width:40px;height:40px;flex:none}
+.logo .wm{height:32px;width:auto}
+.av.big{width:96px;height:96px;border-radius:24px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.sum{position:relative;margin-top:-40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--w);border-radius:20px;box-shadow:var(--sh);padding:16px 0}
+.sum div{display:grid;justify-items:center;gap:4px;text-align:center;padding:0 8px;border-left:1px solid var(--line)}
+.sum div:first-child{border-left:0}
+.sum b{font-size:20px;line-height:1.2}
+.qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:24px}
+.qa>*{display:grid;justify-items:center;gap:8px;background:none;border:0;padding:0;font:500 13px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;text-align:center}
+.qa .c{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--or1);color:var(--or);transition:transform .15s}
+.qa>*:first-child .c{background:var(--or);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(220,116,50,.3)}
+.qa>*:active .c{transform:scale(.94)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:32px 0 12px}
+.sec a,.sec .lnk{font-size:13px}
+.card{background:var(--w);border-radius:20px;box-shadow:var(--sh);padding:8px 16px}
+.card.p{padding:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.grow{flex:1}
+.row small{display:block}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--or1);color:var(--or);flex:none}
+.ic svg.i{width:20px;height:20px}
+.hora{font-weight:700;width:52px;flex:none}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(31,26,23,.06);color:var(--m);white-space:nowrap}
+.pill.late{background:rgba(185,64,43,.10);color:var(--red)}.pill.now{background:var(--or1);color:var(--ord)}.pill.ok{background:rgba(47,125,74,.10);color:var(--grn)}
+.band .pill{background:rgba(255,255,255,.88);color:var(--ord)}
+.chk{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid rgba(31,26,23,.14);background:var(--w);color:transparent;cursor:pointer;transition:background .15s,transform .15s}
+.chk svg.i{width:20px;height:20px}
+.chk[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.chk.o{border-color:var(--or);color:var(--or)}
+.chk:active{transform:scale(.92)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:var(--or);color:#fff;font:700 20px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.btn.l{background:var(--or1);color:var(--ord);box-shadow:none}
+.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(31,26,23,.16)}
+.btn.r{background:var(--red)}
+.btn.full{width:100%;margin-top:16px}
+.btn svg.i{width:20px;height:20px}
+.lnk{background:none;border:0;padding:4px 0;font:700 13px "DM Sans",sans-serif;color:var(--ord);cursor:pointer;min-height:32px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.vazio{color:var(--m);margin:8px 0}
+.empty{display:grid;gap:8px;padding:16px 0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.qa>label:focus-within{outline:3px solid var(--or);outline-offset:2px}
+label{display:grid;gap:8px;font-size:13px;font-weight:700;color:var(--m)}
+input,select,textarea{font:500 16px "DM Sans",sans-serif;min-height:48px;padding:12px;border:1.5px solid rgba(31,26,23,.16);border-radius:12px;background:var(--w);color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.inl{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.inl label{flex:1 1 120px}
+.fotos{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.fotos button{display:block;min-width:0;padding:0;border:0;background:none;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.fotos img{aspect-ratio:1;width:100%;object-fit:cover;border-radius:16px}
+.fotos span{display:block;padding-top:4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500;color:var(--ink);min-height:48px;cursor:pointer}
+.ck input{width:24px;height:24px;min-height:24px;padding:0;flex:none;accent-color:var(--or)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin-top:16px;border-radius:14px;background:var(--or1)}
+.seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--ord);font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--w);color:var(--ink);box-shadow:0 2px 8px rgba(169,83,28,.15)}
+body.out>section,body.out #tabs{display:none!important}
+.lg{display:grid;gap:16px;margin-top:16px}
+#avisos,#instcard{display:grid;gap:12px}
+#instcard{margin-top:16px}
+#vet b,#vet small{display:block}
+#vet small{margin-top:4px;color:var(--m)}
+.gh{display:grid;gap:2px;margin:24px 0 8px}
+.gh h3{margin:0;font-size:16px}
+.mini4{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mini4 button{padding:0;border:0;background:none;cursor:pointer}
+.mini4 img{aspect-ratio:1;width:100%;object-fit:cover;border-radius:12px}
+.av{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none;border:3px solid rgba(255,255,255,.6);background:var(--ord)}
+.av img,.av svg{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.who{display:flex;gap:16px;align-items:center;margin-top:16px}
+#up{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--w);color:var(--ink);box-shadow:0 24px 64px rgba(31,26,23,.25)}
+dialog::backdrop{background:rgba(31,26,23,.45)}
+dialog form{display:grid;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--or1);color:var(--ord);font:700 13px "DM Sans",sans-serif;cursor:pointer}
+#dv-img{width:100%;max-height:60dvh;object-fit:contain;border-radius:16px;background:var(--bg)}
+#msg{background:var(--or1);color:var(--ord);border-radius:12px;padding:12px 16px;font-weight:700;margin-top:16px}
+#tabs{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--w);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
+#tabs a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;font-size:13px;font-weight:500;color:rgba(31,26,23,.5)}
+#tabs a[aria-current=page]{color:var(--ord);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);width:max-content;animation:pop .25s ease-out}
+#toast .tk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or);flex:none}
+#toast .tk svg.i{width:16px;height:16px}
+#toast button{background:none;border:0;color:#f6b98c;font:700 16px "DM Sans",sans-serif;cursor:pointer;min-height:36px}
+@keyframes pop{from{transform:translate(-50%,8px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#toast{animation:none}.qa .c,.chk{transition:none}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <header class="band hero"><div class="in">
+    <div class="greet"><span class="logo"><img class="ico" src="img/logo-ico.png" alt=""><img class="wm" src="img/logo-wm.png" alt="Leonapp"></span></div>
+    <h1 id="lg-t">Entrar</h1><div class="m">Só para quem cuida da Leona.</div>
+  </div></header>
+  <div class="in">
+    <form id="flogin" class="card p lg">
+      <label>E-mail<input id="lg-email" type="email" autocomplete="email" required></label>
+      <label>Senha<input id="lg-senha" type="password" autocomplete="current-password" minlength="6" required></label>
+      <button class="btn" id="lg-btn">Entrar</button>
+      <button type="button" class="lnk" id="lg-modo">Primeiro acesso? Criar minha senha</button>
+      <p id="lg-msg" class="vazio" role="status"></p>
+    </form>
+  </div>
+</div>
+
+<section id="v-hoje">
+  <header class="band hero"><div class="in">
+    <div class="greet"><span class="logo"><img class="ico" src="img/logo-ico.png" alt=""><img class="wm" src="img/logo-wm.png" alt="Leonapp"></span><span class="m" id="hoje-data"></span></div>
+    <div class="who">
+      <div class="av big" id="photo"></div>
+      <div class="grow"><div class="m" id="hello">Olá</div><h1 id="nome">Leona</h1><div class="m" id="sub">Corgi</div><div class="tags" id="badges"></div></div>
+    </div>
+  </div></header>
+  <div class="in">
+    <div id="msg" hidden></div>
+    <div class="sum" id="sum"></div>
+    <div class="qa">
+      <button data-act="comer"><span class="c" data-ic="bowl"></span>Dar comida</button>
+      <button data-act="pesar"><span class="c" data-ic="scale"></span>Pesar</button>
+      <label for="up" id="q-foto"><span class="c" data-ic="camera"></span>Foto</label>
+      <button data-act="nova-lem"><span class="c" data-ic="bell"></span>Lembrete</button>
+    </div>
+
+    <div class="sec"><h2>Comida de hoje</h2><span class="m" id="comida-n"></span></div>
+    <div class="card" id="comida"></div>
+
+    <div class="sec"><h2>Próximos cuidados</h2><a href="#saude">Ver tudo</a></div>
+    <div class="card" id="prox"></div>
+
+    <div id="vetbox" hidden>
+      <div class="sec"><h2>Veterinário</h2></div>
+      <div class="card p" id="vet"></div>
+    </div>
+
+    <div id="ultbox" hidden>
+      <div class="sec"><h2>Últimas fotos</h2><a href="#fotos">Álbum</a></div>
+      <div class="mini4" id="ult"></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-saude" hidden>
+  <header class="band"><div class="in"><h1>Saúde</h1><div class="m">Lembretes, peso e histórico</div></div></header>
+  <div class="in">
+    <div class="sec"><h2>Lembretes</h2><button class="lnk" data-act="nova-lem">Novo</button></div>
+    <div class="card" id="lems"></div>
+    <button class="btn full" data-act="nova-lem"><span data-ic="plus"></span>Novo lembrete</button>
+    <div class="sec"><h2>Peso</h2><button class="lnk" data-act="pesar">Registrar</button></div>
+    <div class="card" id="pesos"></div>
+    <div class="sec"><h2>Histórico</h2></div>
+    <div class="card" id="hist"></div>
+  </div>
+</section>
+
+<section id="v-fotos" hidden>
+  <header class="band"><div class="in"><h1>Fotos</h1><div class="m" id="fotos-n">Álbum da Leona</div></div></header>
+  <div class="in">
+    <label class="btn full" for="up" id="upl"><span data-ic="plus"></span>Adicionar fotos</label>
+    <p id="upst" class="vazio"></p>
+    <div class="seg" id="agrupar" role="group" aria-label="Agrupar fotos por"><button type="button" data-g="dia">Dia</button><button type="button" data-g="semana">Semana</button><button type="button" data-g="mes" aria-pressed="true">Mês</button><button type="button" data-g="ano">Ano</button></div>
+    <div id="fotos"></div>
+  </div>
+</section>
+
+<section id="v-ficha" hidden>
+  <header class="band"><div class="in">
+    <h1>Ficha</h1>
+    <div class="who"><div class="av" id="av2"></div><div><h2 id="nome2">Leona</h2><div class="m" id="sub2">Corgi</div></div></div>
+  </div></header>
+  <div class="in">
+    <form id="fficha">
+      <div class="sec"><h2>Dados</h2></div>
+      <div class="card p grid2">
+        <label>Nome<input id="f-nome" name="nome"></label>
+        <label>Raça<input id="f-raca" name="raca"></label>
+        <label>Sexo<input id="f-sexo" name="sexo"></label>
+        <label>Pelagem<input id="f-pelagem" name="pelagem"></label>
+        <label>Canil<input id="f-canil" name="canil"></label>
+        <label>Nascimento<input id="f-nascimento" name="nascimento" type="date"></label>
+        <label>Chegou em casa<input id="f-chegada" name="chegada" type="date"></label>
+        <label>Microchip<input id="f-microchip" name="microchip"></label>
+        <label>Ração (marca)<input id="f-racao" name="racao"></label>
+        <label>Quantidade por dia<input id="f-racaoQtd" name="racaoQtd"></label>
+      </div>
+      <div class="sec"><h2>Veterinário</h2></div>
+      <div class="card p grid2">
+        <label>Veterinário / clínica<input id="f-vet" name="vet"></label>
+        <label>Telefone<input id="f-vetTel" name="vetTel" type="tel"></label>
+        <label>WhatsApp<input id="f-vetZap" name="vetZap" type="tel"></label>
+        <label>Endereço<input id="f-vetEnd" name="vetEnd"></label>
+        <label>Emergência 24 h (telefone)<input id="f-emerg" name="emerg" type="tel"></label>
+      </div>
+      <div class="sec"><h2>Observações</h2></div>
+      <div class="card p grid2">
+        <label>Alergias e restrições<textarea id="f-alergias" name="alergias"></textarea></label>
+        <label>Observações<textarea id="f-notas" name="notas"></textarea></label>
+      </div>
+      <button class="btn full">Salvar ficha</button>
+      <p id="fdirty" class="vazio" hidden>Alterações não salvas</p>
+    </form>
+    <div class="sec"><h2>Horários de comida</h2><button class="lnk" data-act="nova-ref">Novo horário</button></div>
+    <div class="card" id="refs"></div>
+    <p class="m">“Pôr na agenda” cria um lembrete diário no Google Agenda, que avisa no celular.</p>
+    <div class="sec"><h2>Avisos</h2></div>
+    <div class="card p" id="avisos">
+      <p class="m" id="av-st">Verificando os avisos deste aparelho…</p>
+      <button class="btn" id="av-on" type="button" hidden>Ativar avisos neste aparelho</button>
+      <div id="av-ops" hidden>
+        <label class="ck"><input type="checkbox" id="av-ref" checked>Horários de comida</label>
+        <label class="ck"><input type="checkbox" id="av-cui" checked>Vacinas e cuidados (na véspera e no dia)</label>
+        <button class="btn l" id="av-teste" type="button">Mandar um aviso de teste</button>
+      </div>
+    </div>
+    <div class="card p" id="instcard" hidden>
+      <h2>Instale o Leonapp</h2>
+      <p class="m">Fica com o ícone da Leona na tela inicial e abre como um app.</p>
+      <button class="btn" id="inst" type="button">Instalar</button>
+    </div>
+    <div class="sec"><h2>Conta</h2></div>
+    <div class="card p"><p class="m" id="conta"></p><button class="btn g" id="sair" type="button">Sair</button></div>
+  </div>
+</section>
+<input id="up" type="file" accept="image/*" multiple aria-label="Escolher fotos">
+
+<nav id="tabs" aria-label="Seções">
+  <a href="#hoje"><span data-ic="home"></span>Início</a><a href="#saude"><span data-ic="heart"></span>Saúde</a><a href="#fotos"><span data-ic="camera"></span>Fotos</a><a href="#ficha"><span data-ic="card"></span>Ficha</a>
+</nav>
+
+<dialog id="dl">
+  <form id="fl">
+    <h2 id="dl-t">Novo lembrete</h2>
+    <input type="hidden" name="id" id="l-id">
+    <div><small>Atalhos (intervalos comuns; confirme com o veterinário)</small><div class="chips" id="pre" style="margin-top:8px"></div></div>
+    <label>O quê<input id="l-titulo" name="titulo" required></label>
+    <div class="grid2">
+      <label>Tipo<select id="l-tipo" name="tipo"></select></label>
+      <label>Próxima data<input id="l-proxima" name="proxima" type="date" required></label>
+    </div>
+    <div class="inl">
+      <label>Repetir a cada<input id="l-n" name="n" type="number" min="0" max="99" placeholder="não repete"></label>
+      <label><span>&nbsp;</span><select id="l-un" name="un" aria-label="Unidade"><option value="d">dias</option><option value="w">semanas</option><option value="m" selected>meses</option><option value="y">anos</option></select></label>
+    </div>
+    <label>Notas<textarea id="l-notas" name="notas"></textarea></label>
+    <div class="acts"><button class="btn">Salvar</button><button type="button" class="btn g" id="l-cancel">Cancelar</button><button type="button" class="btn r" id="l-del" hidden>Apagar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dr">
+  <form id="fr">
+    <h2>Horário de comida</h2>
+    <input type="hidden" name="id" id="r-id">
+    <div class="grid2">
+      <label>Hora<input id="r-hora" name="hora" type="time" required></label>
+      <label>Nome<input id="r-nome" name="nome" placeholder="ex.: Café da manhã"></label>
+    </div>
+    <label>Quantidade<input id="r-qtd" name="qtd" placeholder="ex.: 40 g de ração"></label>
+    <label class="ck" id="r-todas-l"><input type="checkbox" id="r-todas">Usar esta quantidade em todas as refeições</label>
+    <div class="acts"><button class="btn">Salvar</button><button type="button" class="btn g" id="r-cancel">Cancelar</button><button type="button" class="btn r" id="r-del" hidden>Apagar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dp">
+  <form id="fpeso">
+    <h2>Registrar peso</h2>
+    <div class="grid2">
+      <label>Peso (kg)<input id="p-kg" name="kg" inputmode="decimal" required placeholder="ex.: 3,4"></label>
+      <label>Data<input id="p-data" name="data" type="date" required></label>
+    </div>
+    <div class="acts"><button class="btn">Registrar</button><button type="button" class="btn g" id="p-cancel">Cancelar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dv">
+  <form id="fv">
+    <img id="dv-img" alt="Foto da Leona">
+    <div class="grid2">
+      <label>Legenda<input id="dv-leg" name="legenda"></label>
+      <label>Tirada em<input id="dv-data" name="data" type="date"></label>
+    </div>
+    <div class="acts"><button class="btn">Salvar</button><button type="button" class="btn g" id="dv-close">Fechar</button><button type="button" class="btn r" id="dv-del">Apagar foto</button></div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const today=()=>ymd(new Date());
+const days=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const br=s=>okDate(s)?parse(s).toLocaleDateString('pt-BR'):'';
+function addI(s,n,u){const d=parse(s);if(u==='d'||u==='w'){d.setDate(d.getDate()+n*(u==='w'?7:1));return ymd(d)}const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n*(u==='y'?12:1));d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return ymd(d)}
+console.assert(addI('2026-01-31',1,'m')==='2026-02-28'&&addI('2026-12-14',3,'w')==='2027-01-04'&&addI('2024-02-29',1,'y')==='2025-02-28'&&addI('2026-12-31',1,'d')==='2027-01-01'&&days('2026-12-14','2027-01-04')===21,'datas');
+const U={d:'dias',w:'semanas',m:'meses',y:'anos'};
+const rep=(n,u)=>!(n>0)||!U[u]?'não repete':n==1?{d:'todo dia',w:'toda semana',m:'todo mês',y:'todo ano'}[u]:`a cada ${n} ${U[u]}`;
+const TIPOS={vacina:'Vacina',vermifugo:'Vermífugo',antipulgas:'Antipulgas',banho:'Banho e higiene',consulta:'Consulta',remedio:'Remédio',outro:'Outro'};
+const TIC={vacina:'syringe',vermifugo:'pill',antipulgas:'shield',banho:'drop',consulta:'steth',remedio:'pill',outro:'bell'};
+const PRE=[['Vacina V10 (reforço)','vacina',1,'y'],['Antirrábica','vacina',1,'y'],['Vermífugo','vermifugo',3,'m'],['Antipulgas','antipulgas',1,'m'],['Banho','banho',1,'m'],['Cortar unhas','banho',3,'w'],['Consulta de rotina','consulta',1,'y']];
+const FF=['nome','raca','sexo','pelagem','canil','nascimento','chegada','microchip','racao','racaoQtd','vet','vetTel','vetZap','vetEnd','emerg','alergias','notas'];
+const S={ficha:{},lem:[],hist:[],ref:[],comeu:{},fotos:[],pesos:[]};
+let db=null,assets=null,dia=today(),unDia=null,q=Promise.resolve(),tt;
+
+const P={home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',heart:'M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z',
+  camera:'M4 8h3l2-3h6l2 3h3v11H4zM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0z',card:'M3 5h18v14H3zM10 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM6 15h5M14 9h4M14 13h4',
+  bowl:'M3 11h18a9 7 0 0 1-18 0zM9 8c0-1.5 1.5-2 1.5-3.5M14 8c0-1.5 1.5-2 1.5-3.5',scale:'M5 20h14l-2-12H7zM9 8a3 3 0 0 1 6 0M12 14l2-2',
+  bell:'M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',check:'M5 12l5 5 9-10',
+  phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',syringe:'M16 3l5 5M18.5 5.5l-10 10-3-3 10-10M8.5 15.5L4 20M11 9l2 2M14 6l2 2',
+  pill:'M10.5 20.5a5 5 0 0 1-7-7l7-7a5 5 0 0 1 7 7zM8.5 8.5l7 7',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+  chat:'M4 20l1.3-3.9A8 8 0 1 1 8 18.7z',
+  steth:'M6 3v6a4 4 0 0 0 8 0V3M10 13v2a5 5 0 0 0 10 0v-3M22 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0z'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+$$('[data-ic]').forEach(e=>e.insertAdjacentHTML('beforeend',ic(e.dataset.ic)));
+const CORGI='<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração de uma corgi"><rect width="200" height="200" fill="#a9531c"/><path d="M46 96 36 16 96 62Z" fill="#f0a868"/><path d="M154 96 164 16 104 62Z" fill="#e2955a"/><path d="M52 80 47 38 80 64Z" fill="#f6c6b6"/><path d="M148 80 153 38 120 64Z" fill="#efb5a4"/><path d="M100 52c38 0 66 26 66 62 0 34-28 62-66 62s-66-28-66-62c0-36 28-62 66-62Z" fill="#f2b277"/><path d="M100 66c-8 18-16 36-18 56-14 6-28 20-28 34 10 14 26 20 46 20s36-6 46-20c0-14-14-28-28-34-2-20-10-38-18-56Z" fill="#fffaf5"/><circle cx="74" cy="110" r="7" fill="#2b1a0f"/><circle cx="126" cy="110" r="7" fill="#2b1a0f"/><ellipse cx="100" cy="134" rx="11" ry="8" fill="#2b1a0f"/><path d="M100 142v9m0 0c-4 7-12 7-16 1m16-1c4 7 12 7 16 1" fill="none" stroke="#2b1a0f" stroke-width="3" stroke-linecap="round"/></svg>';
+
+function quando(s){const n=days(today(),s);if(n<0)return['late',`atrasado ${-n} ${n==-1?'dia':'dias'}`];if(n==0)return['now','hoje'];if(n==1)return['now','amanhã'];if(n<=7)return['',`em ${n} dias`];return['',br(s)]}
+function gcal(t,date,n,u,hora,det){const F={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'},c=s=>s.replace(/-/g,'');let dates;
+  if(hora){const[h,mi]=hora.split(':').map(Number),e=new Date(2000,0,1,h,mi+15);dates=`${c(date)}T${pad(h)}${pad(mi)}00/${c(date)}T${pad(e.getHours())}${pad(e.getMinutes())}00`}
+  else dates=`${c(date)}/${c(addI(date,1,'d'))}`;
+  const p=new URLSearchParams({action:'TEMPLATE',text:t,dates,details:det||'Leonapp'});
+  try{p.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}
+  if(n>0&&F[u])p.set('recur',`RRULE:FREQ=${F[u]};INTERVAL=${n}`);
+  return 'https://calendar.google.com/calendar/render?'+p}
+// photos live in a private bucket: signed links, fetched in batches
+const URLS={},VAZIO='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+const fotoUrl=f=>URLS[f.assetId]||VAZIO;
+const byDate=(a,b)=>(b.data||'').localeCompare(a.data||'')||(b.criado||0)-(a.criado||0);
+const refs=()=>[...S.ref].sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));
+const lemSort=()=>[...S.lem].sort((a,b)=>(okDate(a.proxima)?a.proxima:'9')<(okDate(b.proxima)?b.proxima:'9')?-1:1);
+const kg=v=>String(v).replace('.',',')+' kg';
+// Leona's age on a given day, from the ficha's birth date
+function idade(s){const n=S.ficha.nascimento;if(!okDate(n)||!okDate(s))return'';const dd=days(n,s),wk=Math.floor(dd/7);if(dd<0)return'';return dd<14?`${dd} ${dd==1?'dia':'dias'}`:wk<26?`${wk} semanas`:dd<730?`${Math.floor(dd/30.44)} meses`:`${Math.floor(dd/365.25)} anos`}
+const semana=s=>{const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const GR={dia:s=>s,semana,mes:s=>s.slice(0,7),ano:s=>s.slice(0,4)};
+function grupoNome(g,k){if(k==='sem')return'Sem data';const d=parse(k.length==4?k+'-01-01':k.length==7?k+'-01':k);
+  if(g==='dia')return cap(d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  if(g==='semana'){const e=parse(addI(k,6,'d'));return`Semana de ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})} a ${e.toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'})}`}
+  if(g==='mes')return cap(d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));return k}
+console.assert(semana('2026-12-15')==='2026-12-14'&&semana('2026-12-20')==='2026-12-14'&&semana('2026-12-21')==='2026-12-21','semana');
+// date a photo was taken, from its EXIF (DateTimeOriginal, else DateTime); null when absent
+async function exifDia(f){try{const v=new DataView(await f.slice(0,262144).arrayBuffer());if(v.getUint16(0)!==0xFFD8)return null;let o=2;
+  while(o+10<v.byteLength){const m=v.getUint16(o);if((m&0xFF00)!==0xFF00||m===0xFFDA)return null;
+    if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){const t=o+10,le=v.getUint16(t)===0x4949,u16=p=>v.getUint16(t+p,le),u32=p=>v.getUint32(t+p,le);
+      const tag=(p,want)=>{const n=u16(p);for(let i=0;i<n;i++){const e=p+2+i*12;if(u16(e)===want)return e}return -1};
+      const i0=u32(4),ex=tag(i0,0x8769);let e=ex>=0?tag(u32(ex+8),0x9003):-1;if(e<0)e=tag(i0,0x0132);if(e<0)return null;
+      let s='';for(let i=0;i<19;i++)s+=String.fromCharCode(v.getUint8(t+u32(e+8)+i));
+      const r=/^(\d{4}):(\d{2}):(\d{2})/.exec(s);return r&&r[1]>'1990'&&okDate(`${r[1]}-${r[2]}-${r[3]}`)?`${r[1]}-${r[2]}-${r[3]}`:null}
+    o+=2+v.getUint16(o+2)}}catch(e){}return null}
+const desde=n=>n<=0?'hoje':n==1?'ontem':`há ${n} dias`;
+const empty=(t,btn)=>`<div class="empty"><span class="vazio">${t}</span>${btn||''}</div>`;
+
+function msg(t){$('#msg').textContent=t;$('#msg').hidden=!t}
+function toast(t,a,fn){const el=$('#toast');el.textContent='';el.insertAdjacentHTML('beforeend',`<span class="tk">${ic('check')}</span>`);const s=document.createElement('span');s.textContent=t;el.append(s);if(a){const b=document.createElement('button');b.textContent=a;b.onclick=()=>{el.hidden=true;fn()};el.append(b)}el.hidden=true;void el.offsetWidth;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,a?7000:3500)}
+// one write at a time, in order; a failed write is reported, never silent
+const w=(f,ok)=>q=q.then(f).then(()=>{if(ok)toast(ok)}).catch(e=>toast('Não consegui salvar: '+(e?.message||e)));
+function armed(b){if(b.dataset.armed)return true;b.dataset.armed=1;const t=b.textContent;b.textContent='Toque de novo para apagar';setTimeout(()=>{delete b.dataset.armed;b.textContent=t},3000);return false}
+
+const VIEWS=['hoje','saude','fotos','ficha'];
+function route(){const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'hoje';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('#tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+
+function setPic(el,ft){const key=ft?fotoUrl(ft):'-';if(el.dataset.k===key)return;el.dataset.k=key;el.querySelector('img,svg:not(.i)')?.remove();
+  if(ft){const i=new Image();i.src=fotoUrl(ft);i.alt='Foto da Leona';el.prepend(i)}else el.insertAdjacentHTML('afterbegin',CORGI)}
+
+function topo(){const f=S.ficha,t=today(),d=new Date(),h=d.getHours(),P1=[...S.pesos].sort(byDate)[0];
+  $('#hello').textContent=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  $('#hoje-data').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  const sub=[f.raca||'Corgi'];if(f.sexo)sub.push(f.sexo);
+  const id0=idade(t);if(id0)sub.push(id0);
+  $('#nome').textContent=$('#nome2').textContent=f.nome||'Leona';$('#sub').textContent=$('#sub2').textContent=sub.join(' · ');
+  const b=[];if(okDate(f.chegada)){const n=days(f.chegada,t);b.push(['',n<=0?'chegou hoje':`em casa há ${n} ${n==1?'dia':'dias'}`])}
+  const late=S.lem.filter(l=>okDate(l.proxima)&&days(t,l.proxima)<0).length;if(late)b.push(['late',`${late} ${late==1?'cuidado atrasado':'cuidados atrasados'}`]);
+  $('#badges').innerHTML=b.map(([k,x])=>`<span class="pill ${k}">${esc(x)}</span>`).join('');
+  const ft=[...S.fotos].sort(byDate)[0];setPic($('#photo'),ft);setPic($('#av2'),ft)}
+
+function sum(){const R=refs(),G=R.filter(r=>S.comeu[r.id]).length,t=today(),sem=S.lem.filter(l=>okDate(l.proxima)&&days(t,l.proxima)<=7).length,P1=[...S.pesos].sort(byDate)[0];
+  const T=[[R.length?`${G}/${R.length}`:'–','refeições hoje'],[String(sem),sem==1?'cuidado na semana':'cuidados na semana'],[P1?kg(P1.kg):'–',P1?`peso, ${desde(days(P1.data,t))}`:'peso']];
+  $('#sum').innerHTML=T.map(([v,l])=>`<div><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}
+
+function comida(){const R=refs(),el=$('#comida');
+  if(!R.length){$('#comida-n').textContent='';el.innerHTML=empty('Cadastre os horários de comida para marcar cada refeição do dia.','<div class="acts"><button class="btn" data-act="preset-ref">Usar 3 refeições</button><button class="btn l" data-act="nova-ref">Outro horário</button></div>');return}
+  $('#comida-n').textContent=`${R.filter(r=>S.comeu[r.id]).length} de ${R.length}`;
+  el.innerHTML=R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div>${r.qtd?`<small>${esc(r.qtd)}</small>`:''}</div><button class="chk" data-act="comeu" data-id="${esc(r.id)}" aria-pressed="${!!S.comeu[r.id]}" aria-label="${esc(r.nome||'Refeição')} dada">${ic('check')}</button></div>`).join('')}
+
+function lemRows(L,full){return L.map(l=>{const[k,txt]=okDate(l.proxima)?quando(l.proxima):['','sem data'];
+  return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>${okDate(l.proxima)?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${l.titulo}`,l.proxima,l.n,l.un))}">Pôr na agenda</a>`:''}`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
+
+function hoje(){topo();sum();comida();const L=lemSort();
+  $('#prox').innerHTML=L.length?lemRows(L.slice(0,4),false):empty('Nada agendado. Cadastre vacinas, vermífugo e banho, e o app avisa quando chegar a hora.','<div class="acts"><button class="btn" data-act="nova-lem">Criar lembrete</button></div>');
+  const f=S.ficha,tel=(f.vetTel||'').replace(/[^\d+]/g,''),em=(f.emerg||'').replace(/[^\d+]/g,''),zap=(f.vetZap||'').split('/')[0].replace(/\D/g,'');
+  $('#vetbox').hidden=!(f.vet||tel||em||zap);
+  $('#vet').innerHTML=`${f.vet?`<b>${esc(f.vet)}</b>`:''}${f.vetEnd?`<small>${esc(f.vetEnd)}</small>`:''}<div class="acts">${tel?`<a class="btn" href="tel:${esc(tel)}">${ic('phone')}${esc(f.vetTel)}</a>`:''}${zap?`<a class="btn l" target="_blank" rel="noopener" href="https://wa.me/${zap.length<=11?'55':''}${esc(zap)}">${ic('chat')}WhatsApp</a>`:''}${em?`<a class="btn r" href="tel:${esc(em)}">${ic('phone')}Emergência ${esc(f.emerg)}</a>`:''}</div>`;
+  const F=[...S.fotos].sort(byDate).slice(0,4);$('#ultbox').hidden=F.length<2;
+  $('#ult').innerHTML=F.map(x=>`<button data-act="foto" data-id="${esc(x.id)}"><img src="${esc(fotoUrl(x))}" alt="${esc(x.legenda||'Foto da Leona')}" loading="lazy"></button>`).join('')}
+
+function saude(){const L=lemSort();
+  $('#lems').innerHTML=L.length?lemRows(L,true):empty('Nenhum lembrete ainda. Os atalhos de vacina, vermífugo e banho preenchem quase tudo para você.');
+  const H=[...S.hist].sort(byDate).slice(0,60);
+  $('#hist').innerHTML=H.length?H.map(h=>`<div class="row"><span class="ic">${ic(TIC[h.tipo]||'bell')}</span><div class="grow"><div>${esc(h.titulo)}</div><small>${esc(br(h.data))}</small></div><span class="pill ok">feito</span><button class="lnk" data-act="del-hist" data-id="${esc(h.id)}">Apagar</button></div>`).join(''):empty('Quando marcar um cuidado como feito, ele fica guardado aqui.');
+  const Ps=[...S.pesos].sort(byDate);
+  $('#pesos').innerHTML=Ps.length?Ps.map((p,i)=>{const d=Ps[i+1]?p.kg-Ps[i+1].kg:null;return `<div class="row"><span class="ic">${ic('scale')}</span><div class="grow"><b>${esc(kg(p.kg))}</b><small>${esc(br(p.data))}${d!=null?` · ${d>=0?'+':''}${esc(d.toFixed(2).replace('.',','))} kg`:''}</small></div><button class="lnk" data-act="del-peso" data-id="${esc(p.id)}">Apagar</button></div>`}).join(''):empty('Registre o peso a cada consulta ou semana. Corgi precisa manter o peso sob controle por causa da coluna.')}
+
+let agr='mes';
+function fotos(){const F=[...S.fotos].sort(byDate);$('#fotos-n').textContent=F.length?`${F.length} ${F.length==1?'foto':'fotos'} da Leona`:'Álbum da Leona';
+  $$('#agrupar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===agr));$('#agrupar').hidden=!F.length;
+  const G=new Map();for(const x of F){const k=okDate(x.data)?GR[agr](x.data):'sem';if(!G.has(k))G.set(k,[]);G.get(k).push(x)}
+  $('#fotos').innerHTML=[...G].map(([k,L])=>{const ida=(agr==='dia'||agr==='semana')&&k!=='sem'?idade(k):'';
+    return `<div class="gh"><h3>${esc(grupoNome(agr,k))}</h3><small class="m">${L.length} ${L.length==1?'foto':'fotos'}${ida?` · Leona com ${esc(ida)}`:''}</small></div><div class="fotos">${L.map(x=>`<button data-act="foto" data-id="${esc(x.id)}"><img src="${esc(fotoUrl(x))}" alt="${esc(x.legenda||'Foto da Leona')}" loading="lazy">${x.legenda?`<span>${esc(x.legenda)}</span>`:''}${agr!=='dia'&&okDate(x.data)?`<small>${esc(br(x.data).slice(0,5))}</small>`:''}</button>`).join('')}</div>`}).join('');
+  const VZ='Nenhuma foto ainda. Cada foto entra no dia em que foi tirada, e a mais recente vira a capa do app.',st=$('#upst');
+  if(!F.length&&!st.textContent)st.textContent=VZ;else if(F.length&&st.textContent===VZ)st.textContent=''}
+$('#agrupar').onclick=e=>{const b=e.target.closest('[data-g]');if(b){agr=b.dataset.g;fotos()}};
+
+function ficha(){const R=refs();
+  $('#refs').innerHTML=R.length?R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div>${r.qtd?`<small>${esc(r.qtd)}</small>`:''}<div class="meta"><button class="lnk" data-act="edit-ref" data-id="${esc(r.id)}">Editar</button>${r.hora?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${r.nome||'comida'}`,today(),1,'d',r.hora,r.qtd))}">Pôr na agenda</a>`:''}</div></div></div>`).join(''):empty('Nenhum horário ainda.');
+  const f=$('#fficha');if(!f.dataset.dirty)FF.forEach(k=>f.elements[k].value=S.ficha[k]??'')}
+
+function all(){hoje();saude();fotos();ficha()}
+
+// lembrete dialog
+$('#l-tipo').innerHTML=Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('#pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-pre="${i}">${esc(p[0])}</button>`).join('');
+$('#pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const[t,tp,n,u]=PRE[b.dataset.pre];$('#l-titulo').value=t;$('#l-tipo').value=tp;$('#l-n').value=n;$('#l-un').value=u;if(!$('#l-proxima').value)$('#l-proxima').value=today()};
+function abrirLem(id){const l=S.lem.find(x=>x.id===id)||{};$('#dl-t').textContent=id?'Editar lembrete':'Novo lembrete';$('#l-id').value=id||'';$('#l-titulo').value=l.titulo||'';$('#l-tipo').value=l.tipo||'vacina';$('#l-proxima').value=l.proxima||'';$('#l-n').value=l.n>0?l.n:'';$('#l-un').value=l.un||'m';$('#l-notas').value=l.notas||'';$('#l-del').hidden=!id;$('#dl').showModal()}
+$('#l-cancel').onclick=()=>$('#dl').close();
+$('#fl').onsubmit=e=>{e.preventDefault();const id=$('#l-id').value,o={titulo:$('#l-titulo').value.trim(),tipo:$('#l-tipo').value,proxima:$('#l-proxima').value,n:Math.max(0,parseInt($('#l-n').value)||0),un:$('#l-un').value,notas:$('#l-notas').value.trim()};
+  if(!o.titulo||!okDate(o.proxima)||!db)return;$('#dl').close();w(()=>id?db.doc('lembretes/'+id).set(o):db.collection('lembretes').add(o),'Lembrete salvo')};
+$('#l-del').onclick=e=>{if(!armed(e.target))return;const id=$('#l-id').value,l=S.lem.find(x=>x.id===id);$('#dl').close();if(!l||!db)return;const prev={...l};delete prev.id;
+  w(()=>db.doc('lembretes/'+id).delete());toast('Lembrete apagado','Desfazer',()=>w(()=>db.doc('lembretes/'+id).set(prev)))};
+
+function feito(id){const l=S.lem.find(x=>x.id===id);if(!l)return;const t=today(),h=db.collection('historico').doc(),prev={...l};delete prev.id;
+  const nx=l.n>0&&U[l.un]?addI(t,l.n,l.un):null,ref=db.doc('lembretes/'+id);
+  w(async()=>{await h.set({titulo:l.titulo,tipo:l.tipo||'outro',data:t,notas:l.notas||'',criado:Date.now()});if(nx)await ref.update({proxima:nx});else await ref.delete()});
+  toast(nx?`Feito! Próximo em ${br(nx)}`:'Feito e guardado no histórico','Desfazer',()=>w(async()=>{await h.delete();await ref.set(prev)}))}
+
+function comeu(id){const v={...S.comeu};if(v[id])delete v[id];else v[id]=true;S.comeu=v;comida();sum();w(()=>db.doc('comeu/'+dia).set(v));
+  const R=refs();if(v[id]&&R.length&&R.every(r=>v[r.id]))toast('Todas as refeições de hoje foram dadas. Boa!')}
+
+// refeição dialog
+function abrirRef(id){const r=S.ref.find(x=>x.id===id)||{};$('#r-id').value=id||'';$('#r-hora').value=r.hora||'';$('#r-nome').value=r.nome||'';$('#r-qtd').value=r.qtd||'';$('#r-todas').checked=false;$('#r-todas-l').hidden=!S.ref.some(x=>x.id!==id);$('#r-del').hidden=!id;$('#dr').showModal()}
+$('#r-cancel').onclick=()=>$('#dr').close();
+$('#fr').onsubmit=e=>{e.preventDefault();const id=$('#r-id').value,o={hora:$('#r-hora').value,nome:$('#r-nome').value.trim(),qtd:$('#r-qtd').value.trim()},outras=$('#r-todas').checked?S.ref.filter(x=>x.id!==id):[];if(!o.hora||!db)return;$('#dr').close();
+  w(async()=>{await(id?db.doc('refeicoes/'+id).set(o):db.collection('refeicoes').add(o));for(const x of outras)await db.doc('refeicoes/'+x.id).update({qtd:o.qtd})},outras.length?'Quantidade atualizada em todas as refeições':'Horário salvo')};
+$('#r-del').onclick=e=>{if(!armed(e.target))return;const id=$('#r-id').value;$('#dr').close();if(db)w(()=>db.doc('refeicoes/'+id).delete(),'Horário apagado')};
+
+// ficha
+$('#fficha').oninput=()=>{$('#fficha').dataset.dirty=1;$('#fdirty').hidden=false};
+$('#fficha').onsubmit=e=>{e.preventDefault();if(!db)return;const f=e.target,o={};FF.forEach(k=>o[k]=f.elements[k].value.trim());delete f.dataset.dirty;$('#fdirty').hidden=true;w(()=>db.doc('ficha/leona').set(o),'Ficha salva')};
+
+// peso dialog
+$('#p-cancel').onclick=()=>$('#dp').close();
+$('#fpeso').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#p-kg').value.replace(',','.')),data=$('#p-data').value;if(!(v>0&&v<100)||!okDate(data)){toast('Confira o peso e a data.');return}if(!db)return;$('#p-kg').value='';$('#dp').close();w(()=>db.collection('pesos').add({kg:Math.round(v*100)/100,data,criado:Date.now()}),'Peso registrado')};
+
+// fotos
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
+$('#up').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!db)return;if(!assets){toast('Envio de fotos indisponível aqui.');return}
+  if(location.hash!=='#fotos')location.hash='fotos';
+  const st=$('#upst');let ok=0,semExif=0;
+  for(let i=0;i<fs.length;i++){st.textContent=`Enviando ${i+1} de ${fs.length}…`;try{const f=fs[i],ex=await exifDia(f),lm=f.lastModified?ymd(new Date(f.lastModified)):'',data=ex||(okDate(lm)&&lm<=today()?lm:today());
+    const r=await assets.upload(await shrink(f));await db.collection('fotos').add({assetId:r.id,data,legenda:'',criado:Date.now()});ok++;if(!ex)semExif++}catch(err){toast('Uma foto não foi enviada: '+(err?.message||err))}}
+  st.textContent=ok?`${ok==1?'1 foto guardada no dia em que foi tirada.':`${ok} fotos guardadas, cada uma no dia em que foi tirada.`}${semExif?` ${semExif==1?'Uma não trazia':semExif+' não traziam'} a data dentro da foto; usei a data do arquivo. Toque nela para conferir.`:''}`:''};
+function verFoto(id){const f=S.fotos.find(x=>x.id===id);if(!f)return;$('#dv').dataset.id=id;$('#dv-img').src=fotoUrl(f);$('#dv-leg').value=f.legenda||'';$('#dv-data').value=f.data||'';$('#dv-del').hidden=!assets;$('#dv').showModal()}
+$('#dv-close').onclick=()=>$('#dv').close();
+$('#fv').onsubmit=e=>{e.preventDefault();const id=$('#dv').dataset.id,data=$('#dv-data').value;$('#dv').close();if(db)w(()=>db.doc('fotos/'+id).update({legenda:$('#dv-leg').value.trim(),...(okDate(data)?{data}:{})}),'Foto atualizada')};
+$('#dv-del').onclick=e=>{if(!armed(e.target))return;const id=$('#dv').dataset.id,f=S.fotos.find(x=>x.id===id);$('#dv').close();if(!f||!db)return;
+  w(async()=>{await db.doc('fotos/'+id).delete();if(f.assetId)try{await assets.delete(f.assetId)}catch(err){}},'Foto apagada')};
+
+// clicks
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+  if(!db){toast('Os dados ainda não carregaram.');return}
+  if(a==='comeu')comeu(id);
+  else if(a==='comer'){const R=refs();if(!R.length){abrirRef();return}const nx=R.find(r=>!S.comeu[r.id]);if(!nx){toast('Todas as refeições de hoje já foram dadas');return}comeu(nx.id);if(!R.every(r=>S.comeu[r.id]))toast(`${nx.nome||'Refeição'} marcada como dada`,'Desfazer',()=>comeu(nx.id))}
+  else if(a==='pesar'){$('#p-data').value=today();$('#dp').showModal()}
+  else if(a==='feito')feito(id);
+  else if(a==='nova-lem')abrirLem();
+  else if(a==='edit-lem')abrirLem(id);
+  else if(a==='nova-ref')abrirRef();
+  else if(a==='edit-ref')abrirRef(id);
+  else if(a==='preset-ref')w(async()=>{for(const r of[['07:00','Café da manhã'],['12:00','Almoço'],['18:00','Jantar']])await db.collection('refeicoes').add({hora:r[0],nome:r[1],qtd:''})},'Horários criados. Ajuste em Ficha.');
+  else if(a==='foto')verFoto(id);
+  else if(a==='del-hist'||a==='del-peso'){const c=a==='del-hist'?'historico':'pesos',L=a==='del-hist'?S.hist:S.pesos,x=L.find(y=>y.id===id);if(!x)return;const prev={...x};delete prev.id;w(()=>db.doc(c+'/'+id).delete());toast('Apagado','Desfazer',()=>w(()=>db.doc(c+'/'+id).set(prev)))}});
+
+// data: one Supabase table "docs" (col, id, data) behind the same doc/collection calls the page already uses
+const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__',VAPID='__VAPID__';
+let sb=null,eu=null,instalar=null;
+function mkDb(){const M=new Map(),L=new Set();let pronto=false;
+  const fire=()=>{if(pronto)L.forEach(f=>f())};
+  const snap=p=>({id:p.slice(p.indexOf('/')+1),exists:M.has(p),data:()=>M.get(p),metadata:{fromCache:false}});
+  const ok=r=>{if(r.error)throw r.error;return r};
+  async function carregar(){const{data}=ok(await sb.from('docs').select('col,id,data'));M.clear();data.forEach(r=>M.set(r.col+'/'+r.id,r.data));pronto=true;fire()}
+  sb.channel('docs').on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{const r=p.eventType==='DELETE'?p.old:p.new;if(!r?.col)return;const k=r.col+'/'+r.id;if(p.eventType==='DELETE')M.delete(k);else M.set(k,r.data);fire()})
+    .subscribe(st=>{if(st==='SUBSCRIBED'&&pronto)carregar().catch(()=>{})});
+  const listen=f=>{L.add(f);if(pronto)f();return()=>L.delete(f)};
+  const doc=p=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1);return{id,
+    onSnapshot:f=>listen(()=>f(snap(p))),
+    async set(d){ok(await sb.from('docs').upsert({col:c,id,data:d,atualizado:new Date().toISOString()}));M.set(p,d);fire()},
+    async update(d){if(!M.has(p))throw new Error('registro não encontrado');await this.set({...M.get(p),...d})},
+    async delete(){ok(await sb.from('docs').delete().eq('col',c).eq('id',id));M.delete(p);fire()}}};
+  return{carregar,doc,collection:c=>({doc:id=>doc(c+'/'+(id||crypto.randomUUID())),
+    async add(d){const r=doc(c+'/'+crypto.randomUUID());await r.set(d);return r},
+    onSnapshot:f=>listen(()=>f({docs:[...M.keys()].filter(k=>k.startsWith(c+'/')).map(snap),metadata:{fromCache:false}}))})}}
+const mkAssets=()=>({async upload(b){const id=crypto.randomUUID()+'.jpg',r=await sb.storage.from('fotos').upload(id,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return{id}},
+  async delete(id){await sb.storage.from('fotos').remove([id])}});
+let assinando=false;
+async function assinar(){const falta=[...new Set(S.fotos.map(f=>f.assetId).filter(a=>a&&!URLS[a]))];if(!falta.length||assinando)return;assinando=true;
+  try{const{data}=await sb.storage.from('fotos').createSignedUrls(falta,7*86400);(data||[]).forEach(r=>{if(r.signedUrl&&r.path)URLS[r.path]=r.signedUrl})}catch(e){}finally{assinando=false}all()}
+
+function subDia(){unDia?.();dia=today();unDia=db.doc('comeu/'+dia).onSnapshot(s=>{S.comeu=s.exists?{...s.data()}:{};comida();sum()})}
+async function boot(){
+  navigator.serviceWorker?.register('sw.js').catch(()=>{});
+  if(!window.supabase){msg('Não consegui carregar o app. Confira a internet e abra de novo.');return}
+  sb=supabase.createClient(SB_URL,SB_KEY);
+  const{data:{session}}=await sb.auth.getSession();
+  if(!session){document.body.classList.add('out');$('#login').hidden=false;return}
+  eu=session.user;sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT')location.reload()});
+  $('#conta').textContent=`Conectado como ${eu.email}`;
+  msg('Carregando os dados da Leona…');
+  const{data:m,error:me}=await sb.from('membros').select('email');
+  if(me){msg('Não consegui buscar os dados. Confira a internet e abra de novo.');return}
+  if(!m.length){msg(`O e-mail ${eu.email} não tem acesso à Leona. Toque em Ficha → Sair e entre com o e-mail cadastrado.`);return}
+  db=mkDb();assets=mkAssets();
+  db.doc('ficha/leona').onSnapshot(s=>{S.ficha=s.exists?{...s.data()}:{};all()});
+  const col=(name,key)=>db.collection(name).onSnapshot(qs=>{S[key]=qs.docs.map(d=>({...d.data(),id:d.id}));if(key==='fotos')assinar();all()});
+  col('lembretes','lem');col('historico','hist');col('refeicoes','ref');col('fotos','fotos');col('pesos','pesos');
+  subDia();
+  try{await db.carregar();msg('')}catch(e){msg('Não consegui buscar os dados ('+(e?.message||'erro')+'). Confira a internet e abra de novo.')}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(today()!==dia){subDia();all()}db.carregar().catch(()=>{})});
+  avisosUI()}
+
+// login
+let criando=false;
+$('#lg-modo').onclick=()=>{criando=!criando;$('#lg-t').textContent=criando?'Criar minha senha':'Entrar';$('#lg-btn').textContent=criando?'Criar acesso':'Entrar';$('#lg-modo').textContent=criando?'Já tenho senha? Entrar':'Primeiro acesso? Criar minha senha';$('#lg-senha').autocomplete=criando?'new-password':'current-password';$('#lg-msg').textContent=criando?'Use o e-mail que foi liberado para o app. A senha precisa ter pelo menos 6 caracteres.':''};
+$('#flogin').onsubmit=async e=>{e.preventDefault();if(!sb)return;const email=$('#lg-email').value.trim(),password=$('#lg-senha').value,out=$('#lg-msg'),b=$('#lg-btn');b.disabled=true;out.textContent=criando?'Criando…':'Entrando…';
+  try{if(criando){const{data,error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(data.session){location.reload();return}out.textContent=`Pronto. Enviamos um e-mail para ${email}: abra o link de confirmação e depois entre aqui com a sua senha.`;criando=true;$('#lg-modo').click()}
+    else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.reload()}}
+  catch(err){const t=String(err?.message||err);out.textContent=/Invalid login/i.test(t)?'E-mail ou senha incorretos.':/not confirmed/i.test(t)?'Confirme o seu e-mail primeiro: abra o link que chegou na sua caixa de entrada.':/already registered/i.test(t)?'Este e-mail já tem acesso. Toque em "Já tenho senha? Entrar".':'Não deu certo: '+t}
+  finally{b.disabled=false}};
+$('#sair').onclick=async e=>{if(!armed(e.target))return;await sb?.auth.signOut();location.reload()};
+
+// install (Chrome offers it once the page qualifies)
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;$('#instcard').hidden=false});
+$('#inst').onclick=async()=>{if(!instalar)return;instalar.prompt();await instalar.userChoice.catch(()=>{});instalar=null;$('#instcard').hidden=true};
+
+// push notifications, sent by the "avisos" edge function
+const chave=s=>{const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+const temPush=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+async function minhaSub(){const reg=await navigator.serviceWorker.ready;return reg.pushManager.getSubscription()}
+async function avisosUI(){const st=$('#av-st');
+  if(!temPush()){st.textContent='Este navegador não recebe avisos. No celular, abra o Leonapp instalado pelo Chrome.';return}
+  if(Notification.permission==='denied'){st.textContent='Os avisos estão bloqueados. No Android: Configurações → Apps → Leonapp (ou Chrome) → Notificações → permitir.';$('#av-on').hidden=true;$('#av-ops').hidden=true;return}
+  let row=null;const s=Notification.permission==='granted'?await minhaSub():null;
+  if(s){const r=await sb.from('push_subs').select('refeicoes,cuidados').eq('endpoint',s.endpoint).maybeSingle();row=r.data}
+  st.textContent=row?'Avisos ligados neste aparelho.':'Os avisos ainda não estão ligados neste aparelho.';
+  $('#av-on').hidden=!!row;$('#av-ops').hidden=!row;if(row){$('#av-ref').checked=row.refeicoes;$('#av-cui').checked=row.cuidados}}
+$('#av-on').onclick=async()=>{try{if(await Notification.requestPermission()!=='granted'){avisosUI();return}
+    const reg=await navigator.serviceWorker.ready,s=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:chave(VAPID)});
+    const r=await sb.from('push_subs').upsert({endpoint:s.endpoint,sub:s.toJSON(),email:eu.email,refeicoes:true,cuidados:true});if(r.error)throw r.error;
+    toast('Avisos ligados neste aparelho');avisosUI()}catch(e){toast('Não consegui ligar os avisos: '+(e?.message||e))}};
+$('#av-ref').onchange=$('#av-cui').onchange=async()=>{const s=await minhaSub();if(!s)return;
+  w(async()=>{const r=await sb.from('push_subs').update({refeicoes:$('#av-ref').checked,cuidados:$('#av-cui').checked}).eq('endpoint',s.endpoint);if(r.error)throw r.error},'Avisos atualizados')};
+$('#av-teste').onclick=async e=>{e.target.disabled=true;try{const{data,error}=await sb.functions.invoke('avisos',{body:{teste:true}});if(error)throw error;toast(data?.enviados?'Aviso de teste enviado. Deve chegar em alguns segundos.':'Nenhum aparelho com avisos ligados.')}catch(err){toast('O teste falhou: '+(err?.message||err))}finally{e.target.disabled=false}};
+all();boot();
+}
+</script>
+</body>
+</html>
