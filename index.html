@@ -445,6 +445,15 @@ dialog form{display:grid;gap:16px}
   </form>
 </dialog>
 
+<dialog id="df">
+  <form id="ff" method="dialog">
+    <h2>Marcar como feito?</h2>
+    <p id="df-txt" style="margin:0"></p>
+    <p class="m" style="margin:0">O lembrete sai da lista e vai para o histórico.</p>
+    <div class="acts"><button class="btn" id="df-ok" type="button">Sim, foi feito</button><button type="button" class="btn g" id="df-cancel">Cancelar</button></div>
+  </form>
+</dialog>
+
 <dialog id="dp">
   <form id="fpeso">
     <h2>Registrar peso</h2>
@@ -686,6 +695,12 @@ $('#fl').onsubmit=e=>{e.preventDefault();const id=$('#l-id').value,o={titulo:$('
 $('#l-del').onclick=e=>{if(!armed(e.target))return;const id=$('#l-id').value,l=S.lem.find(x=>x.id===id);$('#dl').close();if(!l||!db)return;const prev={...l};delete prev.id;
   w(()=>db.doc('lembretes/'+id).delete());toast('Lembrete apagado','Desfazer',()=>w(()=>db.doc('lembretes/'+id).set(prev)))};
 
+// a tap on the check asks first: marking by mistake removes the reminder from the list
+function abrirFeito(id){const l=S.lem.find(x=>x.id===id);if(!l)return;$('#df').dataset.id=id;
+  $('#df-txt').textContent=`${l.titulo}, hoje (${br(today())}).`;
+  $('#df-ok').textContent=l.tipo==='vacina'?'Sim, ela tomou':'Sim, foi feito';$('#df').showModal()}
+$('#df-cancel').onclick=()=>$('#df').close();
+$('#df-ok').onclick=()=>{$('#df').close();feito($('#df').dataset.id)};
 function feito(id){const l=S.lem.find(x=>x.id===id);if(!l)return;const t=today(),h=db.collection('historico').doc(),prev={...l};delete prev.id;
   const nx=l.n>0&&U[l.un]?addI(t,l.n,l.un):null,ref=db.doc('lembretes/'+id);
   if(l.tipo==='vacina')festa('vacina','Vacina em dia!',l.titulo);
@@ -778,7 +793,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   if(a==='comeu')comeu(id);
   else if(a==='comer'){const R=refs();if(!R.length){abrirRef();return}const nx=R.find(r=>!S.comeu[r.id]);if(!nx){toast('Todas as refeições de hoje já foram dadas');return}comeu(nx.id);if(!R.every(r=>S.comeu[r.id]))toast(`${nx.nome||'Refeição'} marcada como dada`,'Desfazer',()=>comeu(nx.id))}
   else if(a==='pesar'){$('#p-data').value=today();$('#dp').showModal()}
-  else if(a==='feito')feito(id);
+  else if(a==='feito')abrirFeito(id);
   else if(a==='nova-lem')abrirLem();
   else if(a==='edit-lem')abrirLem(id);
   else if(a==='nova-ref')abrirRef();
