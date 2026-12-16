@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Leonapp</title>
 <meta name="theme-color" content="#dc7432">
+<script>
+function aplicarTema(){const t=localStorage.tema||'auto',e=t==='escuro'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.toggleAttribute('data-escuro',e);document.querySelector('meta[name=theme-color]').content=e?'#16120f':'#dc7432'}
+aplicarTema();matchMedia('(prefers-color-scheme: dark)').addEventListener('change',aplicarTema);
+</script>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -14,7 +19,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--or:#dc7432;--ord:#a9531c;--or1:rgba(220,116,50,.11);--bg:#faf7f4;--ink:#1f1a17;--m:rgba(31,26,23,.64);--line:rgba(31,26,23,.08);--w:#fff;--red:#b9402b;--grn:#2f7d4a;--sh:0 8px 24px rgba(169,83,28,.10)}
+:root{color-scheme:light;--or:#dc7432;--ord:#a9531c;--or1:rgba(220,116,50,.11);--bg:#faf7f4;--ink:#1f1a17;--m:rgba(31,26,23,.64);--line:rgba(31,26,23,.08);--w:#fff;--red:#b9402b;--grn:#2f7d4a;--sh:0 8px 24px rgba(169,83,28,.10);--on:#fff;--band:var(--or);--bandt:#fff;--bandm:#1f1a17;--t06:rgba(31,26,23,.06);--t16:rgba(31,26,23,.16);--tab:rgba(31,26,23,.5);--toast:#1f1a17;--bk:rgba(31,26,23,.45)}
+html[data-escuro]{color-scheme:dark;--or:#e8793a;--ord:#f6a06a;--or1:rgba(232,121,58,.16);--bg:#0e0c0b;--ink:#f7f2ed;--m:rgba(247,242,237,.66);--line:rgba(247,242,237,.10);--w:#1b1714;--red:#ff8a73;--grn:#6fd08f;--sh:0 8px 24px rgba(0,0,0,.5);--on:#0e0c0b;--band:#16120f;--bandt:#f7f2ed;--bandm:rgba(247,242,237,.66);--t06:rgba(247,242,237,.08);--t16:rgba(247,242,237,.20);--tab:rgba(247,242,237,.55);--toast:#2a231e;--bk:rgba(0,0,0,.7)}
+html[data-escuro] .band{box-shadow:inset 0 -2px 0 var(--or)}
+html[data-escuro] .card,html[data-escuro] .sum,html[data-escuro] dialog{box-shadow:inset 0 0 0 1px var(--line),var(--sh)}
+html[data-escuro] .band .pill{background:var(--or1);color:var(--ord)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom,0px));font-variant-numeric:tabular-nums}
@@ -26,8 +35,8 @@ img{max-width:100%;display:block}
 a{color:var(--ord);font-weight:700;text-decoration:none}
 svg.i{width:24px;height:24px;flex:none}
 .in{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.band{background:var(--or);color:#fff;padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:24px;border-radius:0 0 24px 24px}
-.band .m,.band small{color:var(--ink)}
+.band{background:var(--band);color:var(--bandt);padding-top:max(24px,env(safe-area-inset-top,0px));padding-bottom:24px;border-radius:0 0 24px 24px}
+.band .m,.band small{color:var(--bandm)}
 .band.hero{padding-bottom:64px}
 .greet{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .greet h2{font-size:20px}
@@ -43,7 +52,7 @@ svg.i{width:24px;height:24px;flex:none}
 .qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:24px}
 .qa>*{display:grid;justify-items:center;gap:8px;background:none;border:0;padding:0;font:500 13px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;text-align:center}
 .qa .c{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--or1);color:var(--or);transition:transform .15s}
-.qa>*:first-child .c{background:var(--or);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(220,116,50,.3)}
+.qa>*:first-child .c{background:var(--or);color:var(--on);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 16px rgba(220,116,50,.3)}
 .qa>*:active .c{transform:scale(.94)}
 .sec{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:32px 0 12px}
 .sec a,.sec .lnk{font-size:13px}
@@ -57,17 +66,17 @@ svg.i{width:24px;height:24px;flex:none}
 .ic svg.i{width:20px;height:20px}
 .hora{font-weight:700;width:52px;flex:none}
 .meta{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;margin-top:4px}
-.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(31,26,23,.06);color:var(--m);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--t06);color:var(--m);white-space:nowrap}
 .pill.late{background:rgba(185,64,43,.10);color:var(--red)}.pill.now{background:var(--or1);color:var(--ord)}.pill.ok{background:rgba(47,125,74,.10);color:var(--grn)}
 .band .pill{background:rgba(255,255,255,.88);color:var(--ord)}
-.chk{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid rgba(31,26,23,.14);background:var(--w);color:transparent;cursor:pointer;transition:background .15s,transform .15s}
+.chk{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--t16);background:var(--w);color:transparent;cursor:pointer;transition:background .15s,transform .15s}
 .chk svg.i{width:20px;height:20px}
-.chk[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#fff}
+.chk[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--on)}
 .chk.o{border-color:var(--or);color:var(--or)}
 .chk:active{transform:scale(.92)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:var(--or);color:#fff;font:700 20px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:14px;background:var(--or);color:var(--on);font:700 20px "DM Sans",sans-serif;cursor:pointer;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .btn.l{background:var(--or1);color:var(--ord);box-shadow:none}
-.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px rgba(31,26,23,.16)}
+.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--t16)}
 .btn.r{background:var(--red)}
 .btn.full{width:100%;margin-top:16px}
 .btn svg.i{width:20px;height:20px}
@@ -77,7 +86,7 @@ svg.i{width:24px;height:24px;flex:none}
 .empty{display:grid;gap:8px;padding:16px 0}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.qa>label:focus-within{outline:3px solid var(--or);outline-offset:2px}
 label{display:grid;gap:8px;font-size:13px;font-weight:700;color:var(--m)}
-input,select,textarea{font:500 16px "DM Sans",sans-serif;min-height:48px;padding:12px;border:1.5px solid rgba(31,26,23,.16);border-radius:12px;background:var(--w);color:var(--ink);width:100%}
+input,select,textarea{font:500 16px "DM Sans",sans-serif;min-height:48px;padding:12px;border:1.5px solid var(--t16);border-radius:12px;background:var(--w);color:var(--ink);width:100%}
 textarea{min-height:96px;resize:vertical}
 .grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .inl{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
@@ -90,6 +99,7 @@ textarea{min-height:96px;resize:vertical}
 .ck input{width:24px;height:24px;min-height:24px;padding:0;flex:none;accent-color:var(--or)}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin-top:16px;border-radius:14px;background:var(--or1)}
 .seg button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--ord);font:700 13px "DM Sans",sans-serif;cursor:pointer}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg button[aria-pressed=true]{background:var(--w);color:var(--ink);box-shadow:0 2px 8px rgba(169,83,28,.15)}
 body.out>section,body.out #tabs{display:none!important}
 .lg{display:grid;gap:16px;margin-top:16px}
@@ -107,16 +117,16 @@ body.out>section,body.out #tabs{display:none!important}
 .who{display:flex;gap:16px;align-items:center;margin-top:16px}
 #up{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--w);color:var(--ink);box-shadow:0 24px 64px rgba(31,26,23,.25)}
-dialog::backdrop{background:rgba(31,26,23,.45)}
+dialog::backdrop{background:var(--bk)}
 dialog form{display:grid;gap:16px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:36px;padding:0 12px;border-radius:10px;border:0;background:var(--or1);color:var(--ord);font:700 13px "DM Sans",sans-serif;cursor:pointer}
 #dv-img{width:100%;max-height:60dvh;object-fit:contain;border-radius:16px;background:var(--bg)}
 #msg{background:var(--or1);color:var(--ord);border-radius:12px;padding:12px 16px;font-weight:700;margin-top:16px}
 #tabs{position:fixed;inset:auto 0 0 0;z-index:5;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--w);border-top:1px solid var(--line);padding:0 8px env(safe-area-inset-bottom,0px)}
-#tabs a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;font-size:13px;font-weight:500;color:rgba(31,26,23,.5)}
+#tabs a{display:grid;justify-items:center;align-content:center;gap:4px;min-height:64px;font-size:13px;font-weight:500;color:var(--tab)}
 #tabs a[aria-current=page]{color:var(--ord);font-weight:700}
-#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--ink);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);width:max-content;animation:pop .25s ease-out}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--toast);color:#fff;padding:12px 16px;border-radius:14px;font-weight:700;max-width:calc(100vw - 32px);width:max-content;animation:pop .25s ease-out}
 #toast .tk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--or);flex:none}
 #toast .tk svg.i{width:16px;height:16px}
 #toast button{background:none;border:0;color:#f6b98c;font:700 16px "DM Sans",sans-serif;cursor:pointer;min-height:36px}
@@ -255,6 +265,10 @@ dialog form{display:grid;gap:16px}
       <h2>Instale o Leonapp</h2>
       <p class="m">Fica com o ícone da Leona na tela inicial e abre como um app.</p>
       <button class="btn" id="inst" type="button">Instalar</button>
+    </div>
+    <div class="sec"><h2>Aparência</h2></div>
+    <div class="card p"><p class="m">Automático segue o modo do celular.</p>
+      <div class="seg s3" id="tema" role="group" aria-label="Tema"><button type="button" data-t="auto">Automático</button><button type="button" data-t="claro">Claro</button><button type="button" data-t="escuro">Escuro</button></div>
     </div>
     <div class="sec"><h2>Conta</h2></div>
     <div class="card p"><p class="m" id="conta"></p><button class="btn g" id="sair" type="button">Sair</button></div>
@@ -580,6 +594,8 @@ $('#flogin').onsubmit=async e=>{e.preventDefault();if(!sb)return;const email=$('
     else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.reload()}}
   catch(err){const t=String(err?.message||err);out.textContent=/Invalid login/i.test(t)?'E-mail ou senha incorretos.':/not confirmed/i.test(t)?'Confirme o seu e-mail primeiro: abra o link que chegou na sua caixa de entrada.':/already registered/i.test(t)?'Este e-mail já tem acesso. Toque em "Já tenho senha? Entrar".':'Não deu certo: '+t}
   finally{b.disabled=false}};
+const marcaTema=()=>$('#tema').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(localStorage.tema||'auto')));
+marcaTema();$('#tema').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;localStorage.tema=t;aplicarTema();marcaTema()};
 $('#sair').onclick=async e=>{if(!armed(e.target))return;await sb?.auth.signOut();location.reload()};
 
 // install (Chrome offers it once the page qualifies)
