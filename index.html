@@ -525,7 +525,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='del-hist'||a==='del-peso'){const c=a==='del-hist'?'historico':'pesos',L=a==='del-hist'?S.hist:S.pesos,x=L.find(y=>y.id===id);if(!x)return;const prev={...x};delete prev.id;w(()=>db.doc(c+'/'+id).delete());toast('Apagado','Desfazer',()=>w(()=>db.doc(c+'/'+id).set(prev)))}});
 
 // data: one Supabase table "docs" (col, id, data) behind the same doc/collection calls the page already uses
-const SB_URL='__SB_URL__',SB_KEY='__SB_KEY__',VAPID='__VAPID__';
+const SB_URL='https://psuaodzauwqrxxkmqvli.supabase.co',SB_KEY='sb_publishable_R0adgYWh6SyciO9QKrSoRA_RANRDA2R',VAPID='BPCqD9iJVJ7U6y2K-FFN1xpc2n5xPxMi18rwuUGyErbZlyhntjkw9mjxGYPoT1BEYmfzcrpC5uyZ98Tgqapb5u8';
 let sb=null,eu=null,instalar=null;
 function mkDb(){const M=new Map(),L=new Set();let pronto=false;
   const fire=()=>{if(pronto)L.forEach(f=>f())};

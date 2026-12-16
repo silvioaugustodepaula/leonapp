@@ -44,3 +44,4 @@ insert into storage.buckets (id, name, public) values ('fotos', 'fotos', false);
 create policy "fotos ler" on storage.objects for select to authenticated using (bucket_id = 'fotos' and public.membro());
 create policy "fotos enviar" on storage.objects for insert to authenticated with check (bucket_id = 'fotos' and public.membro());
 create policy "fotos apagar" on storage.objects for delete to authenticated using (bucket_id = 'fotos' and public.membro());
+-- the two people who can open the app: insert into public.membros (email) values ('...'), ('...');  (kept out of the public repo)
