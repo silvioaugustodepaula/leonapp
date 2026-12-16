@@ -133,9 +133,42 @@ dialog form{display:grid;gap:16px}
 @keyframes pop{from{transform:translate(-50%,8px);opacity:0}}
 @media(prefers-reduced-motion:reduce){#toast{animation:none}.qa .c,.chk{transition:none}}
 [hidden]{display:none!important}
+/* intro: the brand lands with a bounce, then the orange curtain lifts into the header band */
+#intro{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#dc7432;border-radius:0 0 24px 24px;animation:sobe .5s cubic-bezier(.7,0,.3,1) 1.35s forwards}
+#intro .marca{display:flex;align-items:center;gap:12px}
+#intro .ico{width:72px;height:72px;animation:pula .7s cubic-bezier(.3,1.5,.5,1) both}
+#intro .wm{height:56px;width:auto;clip-path:inset(0 100% 0 0);animation:escreve .55s cubic-bezier(.3,1.4,.5,1) .35s forwards}
+@keyframes pula{0%{transform:translateY(-60px) scale(.4,.6);opacity:0}45%{transform:translateY(6px) scale(1.15,.85);opacity:1}70%{transform:translateY(-6px) scale(.95,1.06) rotate(-6deg)}100%{transform:none}}
+@keyframes escreve{0%{clip-path:inset(0 100% 0 0);transform:translateX(-12px)}100%{clip-path:inset(0 0 0 0);transform:none}}
+@keyframes sobe{to{transform:translateY(-100%);visibility:hidden}}
+/* celebrations: brief, blur the app behind, vanish on their own */
+.festa{position:fixed;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;background:color-mix(in srgb,var(--bg) 55%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:entra .2s ease-out;cursor:pointer}
+.festa.sai{animation:sai .3s ease-in forwards}
+.festa .ct{display:grid;justify-items:center;gap:8px;text-align:center;padding:24px;animation:pop2 .5s cubic-bezier(.3,1.6,.5,1) both}
+.festa h2{font-size:28px;line-height:1.15}
+.festa svg.ilu{width:132px;height:132px;overflow:visible}
+.grao{position:absolute;top:-24px;border-radius:46% 54% 42% 58%;box-shadow:inset -2px -3px 0 rgba(0,0,0,.18);animation:cai var(--d) cubic-bezier(.45,0,.9,.6) var(--a) both}
+@keyframes cai{to{transform:translate(var(--x),calc(100dvh + 48px)) rotate(var(--r))}}
+@keyframes entra{from{opacity:0}}
+@keyframes sai{to{opacity:0}}
+@keyframes pop2{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
+.ilu .pilha circle{transform-box:fill-box;transform-origin:center;animation:pop2 .35s cubic-bezier(.3,1.6,.5,1) both}
+.ilu .embolo{animation:empurra 1s cubic-bezier(.6,0,.4,1) .25s both}
+.ilu .liq{transform-box:fill-box;transform-origin:right center;animation:esvazia 1s cubic-bezier(.6,0,.4,1) .25s both}
+.ilu .gota{opacity:0;animation:pinga .6s ease-in both}
+@keyframes empurra{to{transform:translateX(44px)}}
+@keyframes esvazia{to{transform:scaleX(.04)}}
+@keyframes pinga{0%{opacity:0;transform:none}20%{opacity:1}100%{opacity:0;transform:translate(10px,26px)}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}.festa,.festa .ct,.grao,.ilu *{animation:none!important}.grao{display:none}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><span class="marca"><img class="ico" src="img/logo-ico.png" alt=""><img class="wm" src="img/logo-wm.png" alt=""></span></div>
+<script>
+// once per opening of the app; a tap skips it
+(()=>{const i=document.getElementById('intro');if(sessionStorage.intro||matchMedia('(prefers-reduced-motion: reduce)').matches){i.remove();return}
+  sessionStorage.intro=1;const fim=()=>i.remove();i.addEventListener('animationend',e=>{if(e.animationName==='sobe')fim()});i.onclick=fim;setTimeout(fim,2500)})();
+</script>
 
 <div id="login" hidden>
   <header class="band hero"><div class="in">
@@ -488,10 +521,25 @@ $('#l-del').onclick=e=>{if(!armed(e.target))return;const id=$('#l-id').value,l=S
 
 function feito(id){const l=S.lem.find(x=>x.id===id);if(!l)return;const t=today(),h=db.collection('historico').doc(),prev={...l};delete prev.id;
   const nx=l.n>0&&U[l.un]?addI(t,l.n,l.un):null,ref=db.doc('lembretes/'+id);
+  if(l.tipo==='vacina')festa('vacina','Vacina em dia!',l.titulo);
   w(async()=>{await h.set({titulo:l.titulo,tipo:l.tipo||'outro',data:t,notas:l.notas||'',criado:Date.now()});if(nx)await ref.update({proxima:nx});else await ref.delete()});
   toast(nx?`Feito! Próximo em ${br(nx)}`:'Feito e guardado no histórico','Desfazer',()=>w(async()=>{await h.delete();await ref.set(prev)}))}
 
+
+// celebration over a blurred app: food = kibble rain, vaccine = syringe emptying. Gone in ~1.8 s or on tap.
+const GRAOS=['#8a4b22','#a9531c','#6e3a19','#c06a2e','#b86a35'];
+function festa(tipo,titulo,sub){document.querySelector('.festa')?.remove();
+  const f=document.createElement('div');f.className='festa';f.setAttribute('role','status');
+  const ilu=tipo==='comida'
+    ?`<svg class="ilu" viewBox="0 0 120 120" aria-hidden="true"><g class="pilha">${[[40,62],[52,58],[64,60],[76,63],[46,52],[58,48],[70,53],[34,66],[86,67],[58,40]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="7" fill="${GRAOS[i%5]}" style="animation-delay:${.15+i*.05}s"/>`).join('')}</g><path d="M16 66h88c0 22-18 36-44 36S16 88 16 66z" fill="var(--or)"/><path d="M16 66h88" stroke="var(--ord)" stroke-width="4" stroke-linecap="round"/></svg>`
+    :`<svg class="ilu" viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-30 60 60)"><rect class="embolo" x="6" y="57" width="30" height="6" rx="2" fill="var(--m)"/><rect class="embolo" x="2" y="46" width="6" height="28" rx="3" fill="var(--m)"/><rect x="34" y="46" width="56" height="28" rx="6" fill="var(--w)" stroke="var(--ink)" stroke-width="4"/><rect class="embolo" x="36" y="49" width="5" height="22" rx="1.5" fill="var(--ink)"/><rect class="liq" x="41" y="51" width="45" height="18" rx="3" fill="var(--or)"/><rect x="30" y="42" width="6" height="36" rx="3" fill="var(--ink)"/><rect x="90" y="56" width="8" height="8" fill="var(--ink)"/><path d="M98 59.5h20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/><circle class="gota" cx="118" cy="62" r="3" fill="var(--or)" style="animation-delay:.7s"/><circle class="gota" cx="118" cy="62" r="2.5" fill="var(--or)" style="animation-delay:1s"/></g></svg>`;
+  f.innerHTML=`<div class="ct">${ilu}<h2></h2><p class="m"></p></div>`;f.querySelector('h2').textContent=titulo;f.querySelector('p').textContent=sub||'';
+  if(tipo==='comida')for(let i=0;i<32;i++){const g=document.createElement('span'),t=8+Math.random()*9;g.className='grao';
+    g.style.cssText=`left:${Math.random()*100}%;width:${t}px;height:${t*.85}px;background:${GRAOS[i%5]};--d:${1+Math.random()*.7}s;--a:${Math.random()*.45}s;--x:${(Math.random()-.5)*60}px;--r:${(Math.random()-.5)*720}deg`;f.append(g)}
+  const fecha=()=>{if(f.classList.contains('sai'))return;f.classList.add('sai');setTimeout(()=>f.remove(),300)};
+  f.onclick=fecha;setTimeout(fecha,1800);document.body.append(f)}
 function comeu(id){const v={...S.comeu};if(v[id])delete v[id];else v[id]=true;S.comeu=v;comida();sum();w(()=>db.doc('comeu/'+dia).set(v));
+  if(v[id]){const r=refs().find(x=>x.id===id);festa('comida','Que delícia!',[r?.nome,r?.qtd].filter(Boolean).join(' · '))}
   const R=refs();if(v[id]&&R.length&&R.every(r=>v[r.id]))toast('Todas as refeições de hoje foram dadas. Boa!')}
 
 // refeição dialog
