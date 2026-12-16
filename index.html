@@ -119,6 +119,9 @@ body.out>section,body.out #tabs{display:none!important}
 #instcard{margin-top:16px}
 #vet b,#vet small{display:block}
 #vet small{margin-top:4px;color:var(--m)}
+.vetacts{align-items:center}
+.vetacts .lnk.tel{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--m);min-height:44px}
+.vetacts .lnk.tel svg.i{width:16px;height:16px}
 .gh{display:grid;gap:2px;margin:24px 0 8px}
 .gh h3{margin:0;font-size:16px}
 .mini4{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -223,7 +226,7 @@ dialog form{display:grid;gap:16px}
     <div class="card" id="prox"></div>
 
     <div id="vetbox" hidden>
-      <div class="sec"><h2>Veterinário</h2></div>
+      <div class="sec"><h2>Veterinário</h2><a class="lnk" href="#ficha" data-act="edit-vet">Editar</a></div>
       <div class="card p" id="vet"></div>
     </div>
 
@@ -287,11 +290,11 @@ dialog form{display:grid;gap:16px}
         <label>Ração (marca)<input id="f-racao" name="racao"></label>
         <label>Quantidade por dia<input id="f-racaoQtd" name="racaoQtd"></label>
       </div>
-      <div class="sec"><h2>Veterinário</h2></div>
+      <div class="sec" id="ficha-vet"><h2>Veterinário</h2></div>
       <div class="card p grid2">
         <label>Veterinário / clínica<input id="f-vet" name="vet"></label>
         <label>Telefone<input id="f-vetTel" name="vetTel" type="tel"></label>
-        <label>WhatsApp<input id="f-vetZap" name="vetZap" type="tel"></label>
+        <label>WhatsApp<input id="f-vetZap" name="vetZap" type="tel"><small class="m" style="font-weight:500">O primeiro número é o do botão. Separe outros com /</small></label>
         <label>Endereço<input id="f-vetEnd" name="vetEnd"></label>
         <label>Emergência 24 h (telefone)<input id="f-emerg" name="emerg" type="tel"></label>
       </div>
@@ -539,7 +542,7 @@ function hoje(){topo();sum();comida();const L=lemSort();
   $('#prox').innerHTML=L.length?lemRows(L.slice(0,4),false):empty('Nada agendado. Cadastre vacinas, vermífugo e banho, e o app avisa quando chegar a hora.','<div class="acts"><button class="btn" data-act="nova-lem">Criar lembrete</button></div>');
   const f=S.ficha,tel=(f.vetTel||'').replace(/[^\d+]/g,''),em=(f.emerg||'').replace(/[^\d+]/g,''),zap=(f.vetZap||'').split('/')[0].replace(/\D/g,'');
   $('#vetbox').hidden=!(f.vet||tel||em||zap);
-  $('#vet').innerHTML=`${f.vet?`<b>${esc(f.vet)}</b>`:''}${f.vetEnd?`<small>${esc(f.vetEnd)}</small>`:''}<div class="acts">${tel?`<a class="btn" href="tel:${esc(tel)}">${ic('phone')}${esc(f.vetTel)}</a>`:''}${zap?`<a class="btn l" target="_blank" rel="noopener" href="https://wa.me/${zap.length<=11?'55':''}${esc(zap)}">${ic('chat')}WhatsApp</a>`:''}${em?`<a class="btn r" href="tel:${esc(em)}">${ic('phone')}Emergência ${esc(f.emerg)}</a>`:''}</div>`;
+  $('#vet').innerHTML=`${f.vet?`<b>${esc(f.vet)}</b>`:''}${f.vetEnd?`<small>${esc(f.vetEnd)}</small>`:''}<div class="acts vetacts">${zap?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${zap.length<=11?'55':''}${esc(zap)}">${ic('chat')}WhatsApp</a>`:''}${tel?`<a class="lnk tel" href="tel:${esc(tel)}" aria-label="Ligar para ${esc(f.vetTel)}">${ic('phone')}${esc(f.vetTel)}</a>`:''}${em?`<a class="btn r" href="tel:${esc(em)}">${ic('phone')}Emergência ${esc(f.emerg)}</a>`:''}</div>`;
   const F=[...S.fotos].sort(byDate).slice(0,4);$('#ultbox').hidden=F.length<2;
   $('#ult').innerHTML=F.map(x=>`<button data-act="foto" data-id="${esc(x.id)}"><img src="${esc(fotoUrl(x))}" alt="${esc(x.legenda||'Foto da Leona')}" loading="lazy"></button>`).join('')}
 
@@ -693,6 +696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   else if(a==='edit-lem')abrirLem(id);
   else if(a==='nova-ref')abrirRef();
   else if(a==='edit-ref')abrirRef(id);
+  else if(a==='edit-vet'){e.preventDefault();location.hash='#ficha';setTimeout(()=>{$('#ficha-vet').scrollIntoView({block:'start',behavior:'smooth'});$('#f-vet').focus({preventScroll:true})},150)}
   else if(a==='hora')abrirHora(id);
   else if(a==='edit-qtd'){abrirRef(id);$('#r-qtd').focus();$('#r-qtd').select()}
   else if(a==='nova-compra')abrirCompra();
