@@ -23,7 +23,11 @@ export function devidos(docs, dia, min) {
     if (d.col === 'lembretes' && /^\d{4}-\d\d-\d\d$/.test(x.proxima || '')) {
       const p = x.proxima, t = x.titulo || 'Cuidado da Leona';
       const base = { tipo: 'cuidados', tag: `lem-${d.id}`, url: './#saude' };
-      if (p === dia && min >= 9 * 60) out.push({ ...base, k: `lem:${d.id}:${p}:dia`, title: `Hoje: ${t}`, body: 'Quando fizer, marque como feito no Leonapp.' });
+      const h = /^\d\d:\d\d$/.test(x.hora || '') ? x.hora : '';
+      // with a time set: also one hour before it
+      if (h && p === dia && min >= minDe(h) - 60 && min < minDe(h)) out.push({ ...base, k: `lem:${d.id}:${p}:1h`, title: `Daqui a 1 hora: ${t}`, body: `Às ${h}. Lembrete da Leona.` });
+      // the 9h notice, unless a time before 10h makes the one-hour notice the morning one
+      if (p === dia && min >= 9 * 60 && !(h && minDe(h) < 10 * 60)) out.push({ ...base, k: `lem:${d.id}:${p}:dia`, title: `Hoje${h ? ' às ' + h : ''}: ${t}`, body: 'Quando fizer, marque como feito no Leonapp.' });
       else if (p === mais1(dia) && min >= 19 * 60) out.push({ ...base, k: `lem:${d.id}:${p}:vespera`, title: `Amanhã: ${t}`, body: 'Lembrete da Leona.' });
       else if (p < dia && min >= 9 * 60) out.push({ ...base, k: `lem:${d.id}:${p}:atraso:${dia}`, title: `Atrasado: ${t}`, body: `Estava marcado para ${br(p)}. Quando fizer, marque como feito.` });
     }

@@ -172,6 +172,8 @@ dialog form{display:grid;gap:16px}
 #dz::backdrop{background:#000}
 .dz-bar{display:flex;justify-content:space-between;gap:8px;padding:max(12px,env(safe-area-inset-top,0px)) 12px 8px}
 .dz-bar button{display:inline-grid;place-items:center;min-width:44px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;font:700 16px "DM Sans",sans-serif;cursor:pointer}
+#dz-n{align-self:center;color:rgba(255,255,255,.7)}
+#dz-img{touch-action:pan-y pinch-zoom}
 .dz-bar button:active{background:rgba(255,255,255,.28)}
 #dz-img{width:100%;height:100%;object-fit:contain}
 #dz-leg{margin:0;padding:12px 16px max(16px,env(safe-area-inset-bottom,0px));text-align:center;color:rgba(255,255,255,.8);min-height:24px}
@@ -368,7 +370,7 @@ dialog form{display:grid;gap:16px}
     </form>
     <div class="sec"><h2>Horários de comida</h2><button class="lnk" data-act="nova-ref">Novo horário</button></div>
     <div class="card" id="refs"></div>
-    <p class="m">“Pôr na agenda” cria um lembrete diário no Google Agenda, que avisa no celular.</p>
+    <p class="m">“Pôr na agenda” abre a agenda do celular com o horário já preenchido.</p>
     <div class="sec"><h2>Avisos</h2></div>
     <div class="card p" id="avisos">
       <p class="m" id="av-st">Verificando os avisos deste aparelho…</p>
@@ -407,6 +409,7 @@ dialog form{display:grid;gap:16px}
     <div class="grid2">
       <label>Tipo<select id="l-tipo" name="tipo"></select></label>
       <label>Próxima data<input id="l-proxima" name="proxima" type="date" required></label>
+      <label>Horário (opcional)<input id="l-hora" name="hora" type="time"></label>
     </div>
     <div class="inl">
       <label>Repetir a cada<input id="l-n" name="n" type="number" min="0" max="99" placeholder="não repete"></label>
@@ -490,7 +493,7 @@ dialog form{display:grid;gap:16px}
 </dialog>
 
 <dialog id="dz" aria-label="Foto da Leona">
-  <div class="dz-bar"><button type="button" id="dz-close" aria-label="Fechar"><span data-ic="x"></span></button><button type="button" id="dz-edit">Editar</button></div>
+  <div class="dz-bar"><button type="button" id="dz-close" aria-label="Fechar"><span data-ic="x"></span></button><span id="dz-n" class="m"></span><button type="button" id="dz-edit">Editar</button></div>
   <img id="dz-img" alt="Foto da Leona">
   <p id="dz-leg"></p>
 </dialog>
@@ -545,13 +548,19 @@ $$('[data-ic]').forEach(e=>e.insertAdjacentHTML('beforeend',ic(e.dataset.ic)));
 const CORGI='<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustração de uma corgi"><rect width="200" height="200" fill="#a9531c"/><path d="M46 96 36 16 96 62Z" fill="#f0a868"/><path d="M154 96 164 16 104 62Z" fill="#e2955a"/><path d="M52 80 47 38 80 64Z" fill="#f6c6b6"/><path d="M148 80 153 38 120 64Z" fill="#efb5a4"/><path d="M100 52c38 0 66 26 66 62 0 34-28 62-66 62s-66-28-66-62c0-36 28-62 66-62Z" fill="#f2b277"/><path d="M100 66c-8 18-16 36-18 56-14 6-28 20-28 34 10 14 26 20 46 20s36-6 46-20c0-14-14-28-28-34-2-20-10-38-18-56Z" fill="#fffaf5"/><circle cx="74" cy="110" r="7" fill="#2b1a0f"/><circle cx="126" cy="110" r="7" fill="#2b1a0f"/><ellipse cx="100" cy="134" rx="11" ry="8" fill="#2b1a0f"/><path d="M100 142v9m0 0c-4 7-12 7-16 1m16-1c4 7 12 7 16 1" fill="none" stroke="#2b1a0f" stroke-width="3" stroke-linecap="round"/></svg>';
 
 function quando(s){const n=days(today(),s);if(n<0)return['late',`atrasado ${-n} ${n==-1?'dia':'dias'}`];if(n==0)return['now','hoje'];if(n==1)return['now','amanhã'];if(n<=7)return['',`em ${n} dias`];return['',br(s)]}
-function gcal(t,date,n,u,hora,det){const F={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'},c=s=>s.replace(/-/g,'');let dates;
-  if(hora){const[h,mi]=hora.split(':').map(Number),e=new Date(2000,0,1,h,mi+15);dates=`${c(date)}T${pad(h)}${pad(mi)}00/${c(date)}T${pad(e.getHours())}${pad(e.getMinutes())}00`}
+function gcal(t,date,n,u,hora,det,dur=15){const F={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'},c=s=>s.replace(/-/g,'');let dates;
+  if(hora){const[y,mo,d]=date.split('-').map(Number),[h,mi]=hora.split(':').map(Number),s=new Date(y,mo-1,d,h,mi),e=new Date(s.getTime()+dur*6e4),fm=x=>`${x.getFullYear()}${pad(x.getMonth()+1)}${pad(x.getDate())}T${pad(x.getHours())}${pad(x.getMinutes())}00`;dates=fm(s)+'/'+fm(e)}
   else dates=`${c(date)}/${c(addI(date,1,'d'))}`;
   const p=new URLSearchParams({action:'TEMPLATE',text:t,dates,details:det||'Leonapp'});
   try{p.set('ctz',Intl.DateTimeFormat().resolvedOptions().timeZone)}catch(e){}
   if(n>0&&F[u])p.set('recur',`RRULE:FREQ=${F[u]};INTERVAL=${n}`);
   return 'https://calendar.google.com/calendar/render?'+p}
+// link attributes for "Pôr na agenda": on Android the phone's own calendar app opens with the event filled in (Google Calendar's page is its fallback); elsewhere that page
+const ANDROID=/Android/i.test(navigator.userAgent);
+function agenda(t,date,n,u,hora,det,dur){const web=gcal(t,date,n,u,hora,det,dur);if(!ANDROID)return `target="_blank" rel="noopener" href="${esc(web)}"`;
+  const F={d:'DAILY',w:'WEEKLY',m:'MONTHLY',y:'YEARLY'},[y,mo,d]=date.split('-').map(Number),e=encodeURIComponent;let a,b;
+  if(hora){const[h,mi]=hora.split(':').map(Number);a=new Date(y,mo-1,d,h,mi).getTime();b=a+dur*6e4}else{a=Date.UTC(y,mo-1,d);b=a+864e5}
+  return `href="${esc('intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.item/event;S.title='+e(t)+';S.description='+e(det||'Leonapp')+';l.beginTime='+a+';l.endTime='+b+(hora?'':';B.allDay=true')+(n>0&&F[u]?';S.rrule='+e(`FREQ=${F[u]};INTERVAL=${n}`):'')+';S.browser_fallback_url='+e(web)+';end')}"`}
 // photos live in a private bucket: signed links, fetched in batches
 const URLS={},VAZIO='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const fotoUrl=f=>URLS[f.assetId]||VAZIO;
@@ -639,7 +648,7 @@ function comida(){const R=refs().sort((a,b)=>horaHoje(a).localeCompare(horaHoje(
     setTimeout(()=>{destaque=id;destaqueAte=Date.now()+5000;comida();el.querySelector('.destaque')?.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(comida,5100)},document.getElementById('intro')?1900:300)}}
 
 function lemRows(L,full){return L.map(l=>{const[k,txt]=okDate(l.proxima)?quando(l.proxima):['','sem data'];
-  return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>${okDate(l.proxima)?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${l.titulo}`,l.proxima,l.n,l.un))}">Pôr na agenda</a>`:''}`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
+  return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}${l.hora?` · ${esc(l.hora)}`:''}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>${okDate(l.proxima)?`<a class="lnk" ${agenda(`Leona: ${l.titulo}`,l.proxima,l.n,l.un,l.hora,l.notas,60)}>Pôr na agenda</a>`:''}`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
 
 function hoje(){topo();sum();comida();const L=lemSort();
   $('#prox').innerHTML=L.length?lemRows(L.slice(0,4),false):empty('Nada agendado. Cadastre vacinas, vermífugo e banho, e o app avisa quando chegar a hora.','<div class="acts"><button class="btn" data-act="nova-lem">Criar lembrete</button></div>');
@@ -688,7 +697,7 @@ function fotos(){const F=[...S.fotos].sort(byDate);$('#fotos-n').textContent=F.l
 $('#agrupar').onclick=e=>{const b=e.target.closest('[data-g]');if(b){agr=b.dataset.g;fotos()}};
 
 function ficha(){const R=refs();
-  $('#refs').innerHTML=R.length?R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div>${r.qtd?`<small>${esc(r.qtd)}</small>`:''}<div class="meta"><button class="lnk" data-act="edit-ref" data-id="${esc(r.id)}">Editar</button>${r.hora?`<a class="lnk" target="_blank" rel="noopener" href="${esc(gcal(`Leona: ${r.nome||'comida'}`,today(),1,'d',r.hora,r.qtd))}">Pôr na agenda</a>`:''}</div></div></div>`).join(''):empty('Nenhum horário ainda.');
+  $('#refs').innerHTML=R.length?R.map(r=>`<div class="row"><b class="hora">${esc(r.hora)}</b><div class="grow"><div>${esc(r.nome||'Refeição')}</div>${r.qtd?`<small>${esc(r.qtd)}</small>`:''}<div class="meta"><button class="lnk" data-act="edit-ref" data-id="${esc(r.id)}">Editar</button>${r.hora?`<a class="lnk" ${agenda(`Leona: ${r.nome||'comida'}`,today(),1,'d',r.hora,r.qtd,15)}>Pôr na agenda</a>`:''}</div></div></div>`).join(''):empty('Nenhum horário ainda.');
   const f=$('#fficha');if(!f.dataset.dirty)FF.forEach(k=>f.elements[k].value=S.ficha[k]??'')}
 
 // passeios: one doc per walked day (id = YYYY-MM-DD); cocô and xixi are true, false or unset
@@ -728,9 +737,9 @@ function all(){hoje();saude();fotos();lista();passeios();ficha()}
 $('#l-tipo').innerHTML=Object.entries(TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
 $('#pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-pre="${i}">${esc(p[0])}</button>`).join('');
 $('#pre').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;const[t,tp,n,u]=PRE[b.dataset.pre];$('#l-titulo').value=t;$('#l-tipo').value=tp;$('#l-n').value=n;$('#l-un').value=u;if(!$('#l-proxima').value)$('#l-proxima').value=today()};
-function abrirLem(id){const l=S.lem.find(x=>x.id===id)||{};$('#dl-t').textContent=id?'Editar lembrete':'Novo lembrete';$('#l-id').value=id||'';$('#l-titulo').value=l.titulo||'';$('#l-tipo').value=l.tipo||'vacina';$('#l-proxima').value=l.proxima||'';$('#l-n').value=l.n>0?l.n:'';$('#l-un').value=l.un||'m';$('#l-notas').value=l.notas||'';$('#l-del').hidden=!id;$('#dl').showModal()}
+function abrirLem(id){const l=S.lem.find(x=>x.id===id)||{};$('#dl-t').textContent=id?'Editar lembrete':'Novo lembrete';$('#l-id').value=id||'';$('#l-titulo').value=l.titulo||'';$('#l-tipo').value=l.tipo||'vacina';$('#l-proxima').value=l.proxima||'';$('#l-hora').value=l.hora||'';$('#l-n').value=l.n>0?l.n:'';$('#l-un').value=l.un||'m';$('#l-notas').value=l.notas||'';$('#l-del').hidden=!id;$('#dl').showModal()}
 $('#l-cancel').onclick=()=>$('#dl').close();
-$('#fl').onsubmit=e=>{e.preventDefault();const id=$('#l-id').value,o={titulo:$('#l-titulo').value.trim(),tipo:$('#l-tipo').value,proxima:$('#l-proxima').value,n:Math.max(0,parseInt($('#l-n').value)||0),un:$('#l-un').value,notas:$('#l-notas').value.trim()};
+$('#fl').onsubmit=e=>{e.preventDefault();const id=$('#l-id').value,o={titulo:$('#l-titulo').value.trim(),tipo:$('#l-tipo').value,proxima:$('#l-proxima').value,n:Math.max(0,parseInt($('#l-n').value)||0),un:$('#l-un').value,notas:$('#l-notas').value.trim()};if(/^\d\d:\d\d$/.test($('#l-hora').value))o.hora=$('#l-hora').value;
   if(!o.titulo||!okDate(o.proxima)||!db)return;$('#dl').close();w(()=>id?db.doc('lembretes/'+id).set(o):db.collection('lembretes').add(o),'Lembrete salvo')};
 $('#l-del').onclick=e=>{if(!armed(e.target))return;const id=$('#l-id').value,l=S.lem.find(x=>x.id===id);$('#dl').close();if(!l||!db)return;const prev={...l};delete prev.id;
   w(()=>db.doc('lembretes/'+id).delete());toast('Lembrete apagado','Desfazer',()=>w(()=>db.doc('lembretes/'+id).set(prev)))};
@@ -828,8 +837,15 @@ function marca(){const i=$('#dv-img'),f=S.fotos.find(x=>x.id===$('#dv').dataset.
 $('#dv-img').onload=marca;
 $('#dv-img').onclick=e=>{const i=e.currentTarget,r=i.getBoundingClientRect(),s=Math.min(r.width/i.naturalWidth,r.height/i.naturalHeight),w=i.naturalWidth*s,h=i.naturalHeight*s,x=(e.clientX-r.left-(r.width-w)/2)/w,y=(e.clientY-r.top-(r.height-h)/2)/h;
   if(x<0||x>1||y<0||y>1)return;focoNovo={x:Math.round(x*100),y:Math.round(y*100)};marca()};
-function telaFoto(id){const f=S.fotos.find(x=>x.id===id);if(!f)return;$('#dz').dataset.id=id;$('#dz-img').src=fotoUrl(f);$('#dz-img').alt=f.legenda||'Foto da Leona';
-  $('#dz-leg').textContent=[f.legenda,br(f.data)].filter(Boolean).join(' · ');$('#dz').showModal()}
+function telaFoto(id,d){const F=[...S.fotos].sort(byDate),i=F.findIndex(x=>x.id===id),f=F[i];if(!f)return;$('#dz-n').textContent=F.length>1?`${i+1} de ${F.length}`:'';$('#dz').dataset.id=id;$('#dz-img').src=fotoUrl(f);$('#dz-img').alt=f.legenda||'Foto da Leona';
+  $('#dz-leg').textContent=[f.legenda,br(f.data)].filter(Boolean).join(' · ');if(!$('#dz').open)$('#dz').showModal();
+  if(d&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#dz-img').animate([{transform:`translateX(${d*48}px)`,opacity:0},{transform:'none',opacity:1}],{duration:220,easing:'ease-out'})}
+// swipe sideways (or the arrow keys) for the next or previous photo, in album order
+const passa=d=>{const F=[...S.fotos].sort(byDate),f=F[F.findIndex(x=>x.id===$('#dz').dataset.id)+d];if(f)telaFoto(f.id,d)};
+let toque=null;
+$('#dz-img').addEventListener('touchstart',e=>{toque=e.touches.length===1?e.touches[0]:null},{passive:true});
+$('#dz-img').addEventListener('touchend',e=>{if(!toque)return;const t=e.changedTouches[0],dx=t.clientX-toque.clientX,dy=t.clientY-toque.clientY;toque=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))passa(dx<0?1:-1)});
+$('#dz').addEventListener('keydown',e=>{if(e.key==='ArrowRight')passa(1);else if(e.key==='ArrowLeft')passa(-1)});
 $('#dz-close').onclick=()=>$('#dz').close();
 $('#dz-edit').onclick=()=>{$('#dz').close();verFoto($('#dz').dataset.id)};
 function verFoto(id){const f=S.fotos.find(x=>x.id===id);if(!f)return;focoNovo=null;$('#dv').dataset.id=id;$('#dv-img').src=fotoUrl(f);$('#dv-leg').value=f.legenda||'';$('#dv-data').value=f.data||'';$('#dv-del').hidden=!assets;$('#dv').showModal();marca()}
