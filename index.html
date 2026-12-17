@@ -290,6 +290,7 @@ dialog form{display:grid;gap:16px}
   <div class="in">
     <div class="sec"><h2>Lembretes</h2><button class="lnk" data-act="nova-lem">Novo</button></div>
     <div class="card" id="lems"></div>
+    <p class="m">Os lembretes aparecem sozinhos na agenda “Leona” do Google, no celular dos dois.</p>
     <button class="btn full" data-act="nova-lem"><span data-ic="plus"></span>Novo lembrete</button>
     <div class="sec"><h2>Peso</h2><button class="lnk" data-act="pesar">Registrar</button></div>
     <div class="card p" id="curva"></div>
@@ -648,7 +649,7 @@ function comida(){const R=refs().sort((a,b)=>horaHoje(a).localeCompare(horaHoje(
     setTimeout(()=>{destaque=id;destaqueAte=Date.now()+5000;comida();el.querySelector('.destaque')?.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(comida,5100)},document.getElementById('intro')?1900:300)}}
 
 function lemRows(L,full){return L.map(l=>{const[k,txt]=okDate(l.proxima)?quando(l.proxima):['','sem data'];
-  return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}${l.hora?` · ${esc(l.hora)}`:''}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>${okDate(l.proxima)?`<a class="lnk" ${agenda(`Leona: ${l.titulo}`,l.proxima,l.n,l.un,l.hora,l.notas,60)}>Pôr na agenda</a>`:''}`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
+  return `<div class="row"><span class="ic">${ic(TIC[l.tipo]||'bell')}</span><div class="grow"><div>${esc(l.titulo)}</div><small>${esc(TIPOS[l.tipo]||'Outro')} · ${esc(rep(l.n,l.un))}</small>${full&&l.notas?`<small>${esc(l.notas)}</small>`:''}<div class="meta"><span class="pill ${k}">${esc(txt)}${l.hora?` · ${esc(l.hora)}`:''}</span>${full?`<button class="lnk" data-act="edit-lem" data-id="${esc(l.id)}">Editar</button>`:''}</div></div><button class="chk o" data-act="feito" data-id="${esc(l.id)}" aria-label="Marcar ${esc(l.titulo)} como feito">${ic('check')}</button></div>`}).join('')}
 
 function hoje(){topo();sum();comida();const L=lemSort();
   $('#prox').innerHTML=L.length?lemRows(L.slice(0,4),false):empty('Nada agendado. Cadastre vacinas, vermífugo e banho, e o app avisa quando chegar a hora.','<div class="acts"><button class="btn" data-act="nova-lem">Criar lembrete</button></div>');
@@ -880,6 +881,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 // data: one Supabase table "docs" (col, id, data) behind the same doc/collection calls the page already uses
 const SB_URL='https://psuaodzauwqrxxkmqvli.supabase.co',SB_KEY='sb_publishable_R0adgYWh6SyciO9QKrSoRA_RANRDA2R',VAPID='BPCqD9iJVJ7U6y2K-FFN1xpc2n5xPxMi18rwuUGyErbZlyhntjkw9mjxGYPoT1BEYmfzcrpC5uyZ98Tgqapb5u8';
 let sb=null,eu=null,instalar=null,meuNome='';
+// a reminder changed: ask the server to update the shared Google Calendar now instead of at its next 5-min run
+let tAg;const agendaJa=()=>{clearTimeout(tAg);tAg=setTimeout(()=>sb.functions.invoke('avisos',{body:{sincronizar:true}}).catch(()=>{}),1500)};
 function mkDb(){const M=new Map(),L=new Set();let pronto=false;
   const fire=()=>{if(pronto)L.forEach(f=>f())};
   const snap=p=>({id:p.slice(p.indexOf('/')+1),exists:M.has(p),data:()=>M.get(p),metadata:{fromCache:false}});
@@ -890,9 +893,9 @@ function mkDb(){const M=new Map(),L=new Set();let pronto=false;
   const listen=f=>{L.add(f);if(pronto)f();return()=>L.delete(f)};
   const doc=p=>{const i=p.indexOf('/'),c=p.slice(0,i),id=p.slice(i+1);return{id,
     onSnapshot:f=>listen(()=>f(snap(p))),
-    async set(d){ok(await sb.from('docs').upsert({col:c,id,data:d,atualizado:new Date().toISOString()}));M.set(p,d);fire()},
+    async set(d){ok(await sb.from('docs').upsert({col:c,id,data:d,atualizado:new Date().toISOString()}));M.set(p,d);fire();if(c==='lembretes')agendaJa()},
     async update(d){if(!M.has(p))throw new Error('registro não encontrado');await this.set({...M.get(p),...d})},
-    async delete(){ok(await sb.from('docs').delete().eq('col',c).eq('id',id));M.delete(p);fire()}}};
+    async delete(){ok(await sb.from('docs').delete().eq('col',c).eq('id',id));M.delete(p);fire();if(c==='lembretes')agendaJa()}}};
   return{carregar,doc,collection:c=>({doc:id=>doc(c+'/'+(id||crypto.randomUUID())),
     async add(d){const r=doc(c+'/'+crypto.randomUUID());await r.set(d);return r},
     onSnapshot:f=>listen(()=>f({docs:[...M.keys()].filter(k=>k.startsWith(c+'/')).map(snap),metadata:{fromCache:false}}))})}}
