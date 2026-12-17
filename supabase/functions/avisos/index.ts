@@ -1,11 +1,19 @@
 // Leonapp push notifications. Called every 5 minutes by pg_cron (header x-cron),
-// or by a signed-in member asking for a test notice ({teste: true}).
+// or by a signed-in member asking for a test notice ({teste: true}) or a calendar sync right now ({sincronizar: true}).
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.119.2';
 import { agora, devidos } from './regras.js';
+import { sincroniza } from './agenda.js';
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+// the shared Google Calendar "Leona": only once the robot's JSON key is set as the GOOGLE_SA secret
+async function agenda(cfg: any, docs: any[]) {
+  const sa = Deno.env.get('GOOGLE_SA');
+  if (!sa || !cfg.agenda) return 'sem chave';
+  try { return await sincroniza(JSON.parse(sa), cfg.agenda, docs.filter(d => d.col === 'lembretes')); }
+  catch (e: any) { console.error('agenda', e?.message); return 'erro: ' + e?.message; }
+}
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 
 async function enviar(subs: any[], aviso: any) {
@@ -32,13 +40,17 @@ Deno.serve(async req => {
 
   // test notice for the member who asked, on every device of theirs
   if (req.headers.get('x-cron') !== cfg.cron) {
-    if (!body?.teste) return json({ erro: 'não autorizado' }, 401);
+    if (!body?.teste && !body?.sincronizar) return json({ erro: 'não autorizado' }, 401);
     const jwt = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, '');
     const { data: u } = await sb.auth.getUser(jwt);
     const email = u?.user?.email;
     if (!email) return json({ erro: 'entre no app primeiro' }, 401);
     const { data: m } = await sb.from('membros').select('email').eq('email', email);
     if (!m?.length) return json({ erro: 'sem acesso' }, 403);
+    if (body.sincronizar) {
+      const { data: lems } = await sb.from('docs').select('col,id,data').eq('col', 'lembretes');
+      return json({ agenda: await agenda(cfg, lems || []) });
+    }
     const { data: subs } = await sb.from('push_subs').select('endpoint,sub').eq('email', email);
     const n = await enviar(subs || [], { title: 'Teste do Leonapp', body: 'Os avisos estão funcionando neste aparelho.', tag: 'teste', url: './' });
     return json({ enviados: n });
@@ -55,5 +67,5 @@ Deno.serve(async req => {
     if (error) continue;
     total += await enviar((subs || []).filter(s => s[a.tipo]), a);
   }
-  return json({ dia, min, enviados: total });
+  return json({ dia, min, enviados: total, agenda: await agenda(cfg, docs || []) });
 });
