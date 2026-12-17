@@ -69,6 +69,8 @@ svg.i{width:24px;height:24px;flex:none}
 .pill{display:inline-flex;align-items:center;font-size:13px;font-weight:700;padding:2px 8px;border-radius:8px;background:var(--t06);color:var(--m);white-space:nowrap}
 .pill.late{background:rgba(185,64,43,.10);color:var(--red)}.pill.now{background:var(--or1);color:var(--ord)}.pill.ok{background:rgba(47,125,74,.10);color:var(--grn)}
 .band .pill{background:rgba(255,255,255,.88);color:var(--ord)}
+/* age and home badges sit side by side next to the photo, even on a 360px phone */
+#badges{gap:6px}#badges .pill{font-size:12px;padding:2px 6px}
 .chk{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--t16);background:var(--w);color:transparent;cursor:pointer;transition:background .15s,transform .15s}
 .chk svg.i{width:20px;height:20px}
 .chk[aria-pressed=true]{background:var(--or);border-color:var(--or);color:var(--on)}
@@ -599,7 +601,7 @@ function topo(){const f=S.ficha,t=today(),d=new Date(),h=d.getHours(),P1=[...S.p
   $('#hoje-data').textContent=d.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   const sub=[f.raca||'Corgi'];if(f.sexo)sub.push(f.sexo);
   $('#nome').textContent=$('#nome2').textContent=f.nome||'Leona';$('#sub').textContent=$('#sub2').textContent=sub.join(' · ');
-  const b=[],v=vida(f.nascimento,t);if(v)b.push(['',v]);if(okDate(f.chegada)){const n=days(f.chegada,t);b.push(['',n<=0?'chegou hoje':`em casa há ${n} ${n==1?'dia':'dias'}`])}
+  const b=[],v=vida(f.nascimento,t);if(v)b.push(['','✨ '+v]);if(okDate(f.chegada)){const n=days(f.chegada,t);b.push(['','🏠 '+(n<=0?'chegou hoje':`${n} ${n==1?'dia':'dias'}`)])}
   const late=S.lem.filter(l=>okDate(l.proxima)&&days(t,l.proxima)<0).length;if(late)b.push(['late',`${late} ${late==1?'cuidado atrasado':'cuidados atrasados'}`]);
   $('#badges').innerHTML=b.map(([k,x])=>`<span class="pill ${k}">${esc(x)}</span>`).join('');
   capaMostra()}
