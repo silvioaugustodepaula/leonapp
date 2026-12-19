@@ -825,12 +825,22 @@ $('#fpeso').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#p-kg').value.
 
 // fotos
 async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
+// duplicates: sha = exact same file; fp = 16x16 grey thumbnail (one hex digit per pixel), equal for a re-saved or resized copy (WhatsApp), different for another shot
+const resumo=async f=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await f.arrayBuffer()))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function digital(src){const b=await createImageBitmap(src),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';
+  c.width=c.height=64;x.drawImage(b,0,0,64,64);x.drawImage(c,0,0,64,64,0,0,16,16);const p=x.getImageData(0,0,16,16).data;
+  let h='';for(let i=0;i<256;i++)h+=Math.min(15,Math.round((p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114)/17)).toString(16);return h}
+const dist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(parseInt(a[i],16)-parseInt(b[i],16));return s/a.length};
+const DUP=.1; // shortcut: mean grey-level gap; on test images a copy was ≤.1 and a slightly different shot ≥.12; recalibrate on the album's real pairs
+const repetida=(L,n)=>L.some(o=>n.sha&&o.sha===n.sha||n.fp&&o.fp&&o.fp.length===n.fp.length&&dist(n.fp,o.fp)<=DUP);
+console.assert(dist('0f','0f')===0&&dist('00','0f')===7.5&&repetida([{sha:'x'}],{sha:'x'})&&!repetida([{fp:'000000000'}],{fp:'000000001'})&&repetida([{fp:'00000000000'}],{fp:'00000000001'}),'repetida');
 $('#up').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!db)return;if(!assets){toast('Envio de fotos indisponível aqui.');return}
   if(location.hash!=='#fotos')location.hash='fotos';
-  const st=$('#upst');let ok=0,semExif=0;
+  const st=$('#upst'),vistos=S.fotos.map(x=>({fp:x.fp,sha:x.sha}));let ok=0,semExif=0,rep=0;
   for(let i=0;i<fs.length;i++){st.textContent=`Enviando ${i+1} de ${fs.length}…`;try{const f=fs[i],ex=await exifDia(f),lm=f.lastModified?ymd(new Date(f.lastModified)):'',data=ex||(okDate(lm)&&lm<=today()?lm:today());
-    const r=await assets.upload(await shrink(f));await db.collection('fotos').add({assetId:r.id,data,legenda:'',criado:Date.now()});ok++;if(!ex)semExif++}catch(err){toast('Uma foto não foi enviada: '+(err?.message||err))}}
-  st.textContent=ok?`${ok==1?'1 foto guardada no dia em que foi tirada.':`${ok} fotos guardadas, cada uma no dia em que foi tirada.`}${semExif?` ${semExif==1?'Uma não trazia':semExif+' não traziam'} a data dentro da foto; usei a data do arquivo. Toque nela para conferir.`:''}`:''};
+    const sha=await resumo(f),p=await shrink(f),fp=await digital(p).catch(()=>null),n={fp,sha};if(repetida(vistos,n)){rep++;continue}vistos.push(n);
+    const r=await assets.upload(p);await db.collection('fotos').add({assetId:r.id,data,legenda:'',criado:Date.now(),sha,...(fp?{fp}:{})});ok++;if(!ex)semExif++}catch(err){toast('Uma foto não foi enviada: '+(err?.message||err))}}
+  st.textContent=(ok?`${ok==1?'1 foto guardada no dia em que foi tirada.':`${ok} fotos guardadas, cada uma no dia em que foi tirada.`}${semExif?` ${semExif==1?'Uma não trazia':semExif+' não traziam'} a data dentro da foto; usei a data do arquivo. Toque nela para conferir.`:''}`:'')+(rep?` ${rep==1?'1 foto repetida ficou de fora':rep+' fotos repetidas ficaram de fora'}: já estava${rep==1?'':'m'} no álbum.`:'')};
 let focoNovo=null;
 function marca(){const i=$('#dv-img'),f=S.fotos.find(x=>x.id===$('#dv').dataset.id),p=focoNovo||f?.foco,mk=$('#dv-mk');mk.hidden=!p||!i.naturalWidth;
   if(!mk.hidden){const s=Math.min(i.clientWidth/i.naturalWidth,i.clientHeight/i.naturalHeight),w=i.naturalWidth*s,h=i.naturalHeight*s;mk.style.left=i.offsetLeft+(i.clientWidth-w)/2+p.x/100*w+'px';mk.style.top=i.offsetTop+(i.clientHeight-h)/2+p.y/100*h+'px'}
@@ -901,7 +911,9 @@ function mkDb(){const M=new Map(),L=new Set();let pronto=false;
     onSnapshot:f=>listen(()=>f({docs:[...M.keys()].filter(k=>k.startsWith(c+'/')).map(snap),metadata:{fromCache:false}}))})}}
 const mkAssets=()=>({async upload(b){const id=crypto.randomUUID()+'.jpg',r=await sb.storage.from('fotos').upload(id,b,{contentType:'image/jpeg'});if(r.error)throw r.error;return{id}},
   async delete(id){await sb.storage.from('fotos').remove([id])}});
-let assinando=false;
+let assinando=false;const feitos=new Set();
+// fingerprint photos saved before duplicate checking existed, one at a time, once per session
+async function digitais(){for(const f of S.fotos){if(f.fp||!URLS[f.assetId]||feitos.has(f.id))continue;feitos.add(f.id);try{const fp=await digital(await (await fetch(URLS[f.assetId])).blob());await db.doc('fotos/'+f.id).update({fp})}catch(e){}}}
 async function assinar(){const falta=[...new Set(S.fotos.map(f=>f.assetId).filter(a=>a&&!URLS[a]))];if(!falta.length||assinando)return;assinando=true;
   try{const{data}=await sb.storage.from('fotos').createSignedUrls(falta,7*86400);(data||[]).forEach(r=>{if(r.signedUrl&&r.path)URLS[r.path]=r.signedUrl})}catch(e){}finally{assinando=false}all()}
 
@@ -921,7 +933,7 @@ async function boot(){
   meuNome=m[0].nome||eu.email.split('@')[0].replace(/^./,c=>c.toUpperCase());
   db=mkDb();assets=mkAssets();
   db.doc('ficha/leona').onSnapshot(s=>{S.ficha=s.exists?{...s.data()}:{};all()});
-  const col=(name,key)=>db.collection(name).onSnapshot(qs=>{S[key]=qs.docs.map(d=>({...d.data(),id:d.id}));if(key==='fotos')assinar();all()});
+  const col=(name,key)=>db.collection(name).onSnapshot(qs=>{S[key]=qs.docs.map(d=>({...d.data(),id:d.id}));if(key==='fotos')assinar().then(digitais);all()});
   col('lembretes','lem');col('historico','hist');col('refeicoes','ref');col('fotos','fotos');col('pesos','pesos');col('compras','compras');col('passeios','passeios');
   subDia();
   try{await db.carregar();msg('')}catch(e){msg('Não consegui buscar os dados ('+(e?.message||'erro')+'). Confira a internet e abra de novo.')}
