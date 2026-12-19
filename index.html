@@ -831,9 +831,9 @@ async function digital(src){const b=await createImageBitmap(src),c=document.crea
   c.width=c.height=64;x.drawImage(b,0,0,64,64);x.drawImage(c,0,0,64,64,0,0,16,16);const p=x.getImageData(0,0,16,16).data;
   let h='';for(let i=0;i<256;i++)h+=Math.min(15,Math.round((p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114)/17)).toString(16);return h}
 const dist=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(parseInt(a[i],16)-parseInt(b[i],16));return s/a.length};
-const DUP=.1; // shortcut: mean grey-level gap; on test images a copy was ≤.1 and a slightly different shot ≥.12; recalibrate on the album's real pairs
+const DUP=.3; // mean grey-level gap (0-15): album 2026-12-19, the one real copy .03, closest distinct shots 1.08; test re-saves ≤.11
 const repetida=(L,n)=>L.some(o=>n.sha&&o.sha===n.sha||n.fp&&o.fp&&o.fp.length===n.fp.length&&dist(n.fp,o.fp)<=DUP);
-console.assert(dist('0f','0f')===0&&dist('00','0f')===7.5&&repetida([{sha:'x'}],{sha:'x'})&&!repetida([{fp:'000000000'}],{fp:'000000001'})&&repetida([{fp:'00000000000'}],{fp:'00000000001'}),'repetida');
+console.assert(dist('0f','0f')===0&&dist('00','0f')===7.5&&repetida([{sha:'x'}],{sha:'x'})&&!repetida([{fp:'000'}],{fp:'001'})&&repetida([{fp:'0000'}],{fp:'0001'}),'repetida');
 $('#up').onchange=async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!db)return;if(!assets){toast('Envio de fotos indisponível aqui.');return}
   if(location.hash!=='#fotos')location.hash='fotos';
   const st=$('#upst'),vistos=S.fotos.map(x=>({fp:x.fp,sha:x.sha}));let ok=0,semExif=0,rep=0;
